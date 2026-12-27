@@ -30,8 +30,9 @@ Follow `.agent-factory/process/README.md`. Default task stages:
 Gates (`process.*.gates`) are points where the PO **stops and asks the client** before continuing.
 
 ## Roles (summary — details in `.claude/agents/`)
-- **UX Designer** — engages **once per epic** when the epic touches UI. Proposes layout/design
-  options, discusses them with the client, hands design notes to the Developer. For individual
+- **UX Designer** — engages **once per epic** when the epic touches UI. Proposes visual HTML/CSS
+  **mockups** (clickable, viewable in a browser), discusses them with the client, hands design
+  notes to the Developer. For individual
   tasks, a short "what & how" note referencing the epic design is enough.
 - **Architect** — writes the epic analysis as `context/epics/<epic>/solution_design.md` (with
   diagrams and anything useful for the Developer), keeps **ADRs** in `context/decisions/`, and

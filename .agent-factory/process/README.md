@@ -13,7 +13,7 @@ and gates are active comes from `process.*` in `factory.config.yaml`.
 |---|---|---|---|
 | Backlog | `state:backlog` | — | created, not started |
 | PO refine | `state:po-refine` | PO | clarify from the business side |
-| UX design | `state:ux-design` | UX Designer | **UI epics** — epic-level design; tasks just reference it (short what & how) |
+| UX design | `state:ux-design` | UX Designer | **UI epics** — epic-level **HTML mockups**; tasks just reference them (short what & how) |
 | Architecture | `state:architecture` | Architect | solution design + test approach |
 | Test design | `state:test-design` | Tester | test cases |
 | Implement | `state:implement` | Developer | code |
@@ -64,7 +64,7 @@ intake (requirements/<project>.md + prior epics, ADRs, user-manual, STATUS)
 ## Artifacts per epic (`context/epics/<epic>/`)
 
 - `solution_design.md` — Architect's analysis, diagrams, anything useful for the Developer.
-- `design/` — UX proposals (UI epics).
+- `design/mockups/index.html` — UX HTML mockups; `design/README.md` — notes (UI epics).
 - `qa/` — test plan and QA reports (Tester).
 - Task breakdown with **dependencies** lives inside `solution_design.md`.
 
