@@ -1,0 +1,84 @@
+# Process (state machine)
+
+Defines the flow for **epics** and **tasks**, the **named stages**, and the **gates**. Which steps
+and gates are active comes from `process.*` in `factory.config.yaml`.
+
+> The PO **always names the current stage** to the client. Every stage change is announced.
+> Every task/epic begins with **context intake** — read prior ADRs, solution designs, the
+> user-manual and STATUS, and build on them.
+
+## Task stages (board labels)
+
+| Stage | Label | Role | Note |
+|---|---|---|---|
+| Backlog | `state:backlog` | — | created, not started |
+| PO refine | `state:po-refine` | PO | clarify from the business side |
+| UX design | `state:ux-design` | UX Designer | **UI epics** — epic-level design; tasks just reference it (short what & how) |
+| Architecture | `state:architecture` | Architect | solution design + test approach |
+| Test design | `state:test-design` | Tester | test cases |
+| Implement | `state:implement` | Developer | code |
+| Code review (CR) | `state:code-review` | Developer | explicit review by lenses |
+| Verify | `state:verify` | Tester | run tests, verify acceptance |
+| Document | `state:document` | Scribe | user-manual + ADR + STATUS + board |
+| Done | `state:done` | — | task finished |
+| Client question | `needs-client-input` | PO | blocked on client answer |
+
+## Execution rule
+
+**Sequential — one task at a time.** Tasks run in the **dependency order** the Architect sets in
+the solution design. No parallel tasks.
+
+## Task flow
+
+```
+backlog
+  → context-intake                 (read ADRs, solution_design.md, user-manual, STATUS, prior tasks)
+  → [PO] po-refine
+  → [UX] ux-design                 (UI: epic-level design once; a task gives only a short what & how)
+  → [Architect] architecture       (update solution_design.md if needed)
+  → ⟨GATE approve-approach⟩         (if active: PO asks client)
+  → [Tester] test-design           (QA plan to context/epics/<epic>/qa/)
+  → [Developer] implement
+  → [Developer] code-review (CR)   (lenses: security/architecture/consistency/clean-code)
+  → [Tester] verify                (fail → back to implement)
+  → [Scribe] document              (ADR + user-manual + STATUS + board)
+  → done
+```
+
+## Epic flow
+
+```
+intake (requirements/<project>.md + prior epics, ADRs, user-manual, STATUS)
+  → [PO] first analysis + client questions
+  → [UX] design direction           (if the epic touches UI)
+  → [Architect] solution_design.md + diagrams + ADRs + task breakdown WITH dependencies
+  → ⟨GATE approve-epic⟩
+  → create board items (Milestone + Issues)
+  → iterate tasks (sequential, dependency order)
+  → [DevOps] deploy increment        (only when tools.deploy.enabled — Phase 1.5)
+  → ⟨GATE approve-increment⟩
+  → [PO] epic review + client summary
+  → epic done
+```
+
+## Artifacts per epic (`context/epics/<epic>/`)
+
+- `solution_design.md` — Architect's analysis, diagrams, anything useful for the Developer.
+- `design/` — UX proposals (UI epics).
+- `qa/` — test plan and QA reports (Tester).
+- Task breakdown with **dependencies** lives inside `solution_design.md`.
+
+## Local run
+
+Each increment ships `RUN.md` (1-2 commands to run the whole app locally). See `run.doc` in config.
+
+## Gates
+
+A gate = stop and **ask the client** before the next step. The PO asks in plain Polish.
+`approve-epic` (after epic analysis), `approve-approach` (after task analysis),
+`approve-increment` (after the epic increment).
+
+## Board = GitHub (active)
+
+Every epic → Milestone, every task → Issue, stage → label, PO question → Issue comment +
+`needs-client-input`. See `.agent-factory/adapters/github/README.md`.

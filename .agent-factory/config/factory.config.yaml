@@ -1,0 +1,64 @@
+# Agent Factory — project configuration.
+# Controls team, process, gates, tool adapters, local run and deployment.
+
+project:
+  name: "<project-name>"             # set per project
+  language:
+    conversation: pl                 # talk to the client in Polish
+    artifacts: en                    # ALL files / artifacts in English
+  stack:
+    frontend: angular
+    backend: spring-boot
+    db: postgres
+
+# --- Tool adapters (swappable per project) ---
+tools:
+  vcs:    { provider: github }                       # github | gitlab
+  board:  { provider: github, create_issues: true }  # factory notes become real Issues
+  ci:     { provider: github-actions }               # github-actions | gitlab-ci | none
+  deploy: { enabled: false, level: epic }            # off in MVP; on from Phase 1.5
+
+# --- Execution ---
+execution:
+  mode: sequential                   # one task at a time (never several in parallel)
+
+# --- Team: roles, models, instances ---
+team:
+  product_owner: { model: opus }
+  ux_designer:   { model: opus, when: ui-change }    # engage only when the epic touches UI
+  architect:     { model: opus }
+  developer:
+    model: sonnet
+    instances: 1                     # sequential
+    review_lenses: [security, architecture, consistency, clean-code]
+  tester:        { model: sonnet, instances: 1 }
+  devops:        { model: sonnet }   # active from Phase 1.5
+  scribe:        { model: haiku }
+
+# --- Process: steps and gates ---
+# ux-design runs only for UI epics. code-review (CR) is an explicit, named stage.
+process:
+  default:
+    steps: [po-refine, ux-design, architect-analysis, test-design, implement, code-review, verify, document]
+    gates:
+      approve-approach:  required
+      approve-increment: optional
+  epic:
+    deploy-step: false
+    gates:
+      approve-epic:      required
+      approve-increment: required
+
+# --- Local run (until deployment exists) ---
+run:
+  doc: RUN.md                        # each increment ships RUN.md with 1-2 commands to run the whole app
+
+# --- Deployment (active only when tools.deploy.enabled = true) ---
+deployment:
+  frontend: { target: netlify }
+  backend:  { target: render }
+  db:       { provider: neon }
+
+# --- Ambiguity handling ---
+ambiguity:
+  on_question: block                 # block = pause task until answered | assume = proceed with a marked assumption

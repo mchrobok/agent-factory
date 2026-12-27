@@ -1,0 +1,19 @@
+# Sekrety — NIGDY nie commitujemy
+.env
+.env.*
+*.secret
+*credentials*
+.agent-factory/secrets/
+
+# Zależności / build
+node_modules/
+dist/
+target/
+.gradle/
+build/
+
+# Narzędziowe
+.DS_Store
+*.log
+.idea/
+.vscode/
