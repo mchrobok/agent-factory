@@ -1,0 +1,169 @@
+<div class="card">
+  <div class="section-head">
+    <h2>
+      People <span class="count-pill" data-testid="people-count">{{ people().length }}</span>
+    </h2>
+  </div>
+
+  @if (people().length) {
+    <ul class="people" data-testid="people-list">
+      @for (person of people(); track person.id) {
+        <li data-testid="person-row" [attr.data-person-id]="person.id">
+          <div class="avatar" aria-hidden="true" [style.background]="color(person)">
+            {{ initial(person) }}
+          </div>
+
+          @if (editingId() === person.id) {
+            <form
+              class="rename-edit"
+              [formGroup]="renameForm"
+              (ngSubmit)="saveRename()"
+              (keydown.escape)="cancelRename()"
+            >
+              <input
+                #renameInput
+                type="text"
+                formControlName="name"
+                data-testid="rename-input"
+                aria-label="Rename person"
+                autocomplete="off"
+                [attr.maxlength]="maxLength"
+              />
+              <button
+                type="submit"
+                class="btn sm"
+                data-testid="rename-save"
+                [disabled]="renaming()"
+              >
+                Save
+              </button>
+              <button
+                type="button"
+                class="btn sm secondary"
+                data-testid="rename-cancel"
+                [disabled]="renaming()"
+                (click)="cancelRename()"
+              >
+                Cancel
+              </button>
+              @if (renameError()) {
+                <p class="error" role="alert" data-testid="rename-error">{{ renameError() }}</p>
+              }
+            </form>
+          } @else {
+            <div class="nm">
+              <span data-testid="person-name">{{ person.name }}</span>
+              @if (isDuplicate(person)) {
+                <span class="dup" data-testid="dup-badge">duplicate name</span>
+              }
+            </div>
+            <div class="person-actions">
+              <button
+                type="button"
+                class="btn ghost sm"
+                data-testid="rename-button"
+                [attr.aria-label]="'Rename ' + person.name"
+                [disabled]="renaming()"
+                (click)="startRename(person)"
+              >
+                Rename
+              </button>
+              <button
+                type="button"
+                class="btn danger-ghost sm"
+                data-testid="remove-button"
+                [attr.aria-label]="'Remove ' + person.name"
+                (click)="toRemove.set(person)"
+              >
+                Remove
+              </button>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="empty" data-testid="empty-state">
+      <div class="ico" aria-hidden="true">+</div>
+      <strong>No people yet</strong>
+      <p>Add everyone who's part of this group. They're just names — no accounts needed.</p>
+    </div>
+  }
+
+  <form class="add-row" [formGroup]="addForm" (ngSubmit)="add()">
+    <input
+      #addInput
+      type="text"
+      formControlName="name"
+      data-testid="add-input"
+      aria-label="New person name"
+      autocomplete="off"
+      [placeholder]="people().length ? 'Add a person by name…' : 'Add the first person…'"
+      [attr.maxlength]="maxLength"
+    />
+    <button type="submit" class="btn" data-testid="add-submit" [disabled]="adding()">
+      Add person
+    </button>
+  </form>
+  @if (addError()) {
+    <p class="error" role="alert" data-testid="add-hint">{{ addError() }}</p>
+  }
+  <p class="help" role="status" data-testid="add-note">{{ addNote() }}</p>
+</div>
+
+@if (toRemove(); as person) {
+  <app-modal-dialog
+    heading="Remove this person?"
+    testId="confirm-dialog"
+    (dismiss)="cancelRemove()"
+  >
+    <p>
+      Remove <strong>{{ person.name }}</strong> from the group? This can't be undone.
+    </p>
+    <div class="row end">
+      <button
+        type="button"
+        class="btn secondary"
+        data-testid="confirm-cancel"
+        data-autofocus
+        [disabled]="removing()"
+        (click)="cancelRemove()"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="btn danger"
+        data-testid="confirm-ok"
+        [disabled]="removing()"
+        (click)="confirmRemove()"
+      >
+        Remove
+      </button>
+    </div>
+  </app-modal-dialog>
+}
+
+@if (blocked(); as person) {
+  <app-modal-dialog
+    heading="Can't remove this person"
+    testId="blocked-dialog"
+    (dismiss)="closeBlocked()"
+  >
+    <div class="msg-block">
+      <strong>{{ person.name }}</strong> has expenses in this group, so removing them would break
+      the balances. Remove or reassign those expenses first, then try again.
+    </div>
+    <div class="row end">
+      <button
+        type="button"
+        class="btn secondary"
+        data-testid="blocked-close"
+        data-autofocus
+        (click)="closeBlocked()"
+      >
+        Close
+      </button>
+    </div>
+  </app-modal-dialog>
+}
