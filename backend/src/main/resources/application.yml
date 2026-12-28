@@ -1,6 +1,9 @@
 spring:
   application:
     name: split-expenses-backend
+  mvc:
+    problemdetails:
+      enabled: true
   datasource:
     # Local development defaults, matching docker-compose.yml.
     # Override with SPRING_DATASOURCE_URL, SPRING_DATASOURCE_USERNAME, SPRING_DATASOURCE_PASSWORD.

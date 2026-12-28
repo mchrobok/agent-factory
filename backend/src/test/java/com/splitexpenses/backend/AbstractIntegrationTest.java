@@ -8,5 +8,5 @@ import org.springframework.context.annotation.Import;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
-abstract class AbstractIntegrationTest {
+public abstract class AbstractIntegrationTest {
 }
