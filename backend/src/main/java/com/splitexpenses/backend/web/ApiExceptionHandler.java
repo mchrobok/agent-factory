@@ -1,5 +1,6 @@
 package com.splitexpenses.backend.web;
 
+import com.splitexpenses.backend.common.NotFoundException;
 import com.splitexpenses.backend.person.PersonHasExpensesException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;

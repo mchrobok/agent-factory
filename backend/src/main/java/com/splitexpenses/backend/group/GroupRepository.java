@@ -2,7 +2,7 @@ package com.splitexpenses.backend.group;
 
 import java.util.Optional;
 
-import com.splitexpenses.backend.web.NotFoundException;
+import com.splitexpenses.backend.common.NotFoundException;
 import org.springframework.data.repository.CrudRepository;
 
 public interface GroupRepository extends CrudRepository<Group, Long> {

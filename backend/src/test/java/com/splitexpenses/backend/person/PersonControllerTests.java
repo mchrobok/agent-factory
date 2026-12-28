@@ -16,7 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.Instant;
 import java.util.List;
 
-import com.splitexpenses.backend.web.NotFoundException;
+import com.splitexpenses.backend.common.NotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -101,6 +101,13 @@ class PersonControllerTests {
 
 		mockMvc.perform(body(post(PEOPLE), body)).andExpect(problem(400));
 		mockMvc.perform(body(patch(PEOPLE + "/1"), body)).andExpect(problem(400));
+
+		verifyNoInteractions(personService);
+	}
+
+	@Test
+	void renameRejectsControlCharacterInName() throws Exception {
+		mockMvc.perform(body(patch(PEOPLE + "/1"), json("A\\u0000"))).andExpect(problem(400));
 
 		verifyNoInteractions(personService);
 	}

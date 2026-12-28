@@ -2,9 +2,9 @@ package com.splitexpenses.backend.person;
 
 import java.util.List;
 
+import com.splitexpenses.backend.common.NotFoundException;
 import com.splitexpenses.backend.group.Group;
 import com.splitexpenses.backend.group.GroupRepository;
-import com.splitexpenses.backend.web.NotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

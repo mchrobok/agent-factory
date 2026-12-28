@@ -1,4 +1,4 @@
-package com.splitexpenses.backend.web;
+package com.splitexpenses.backend.common;
 
 public class NotFoundException extends RuntimeException {
 

@@ -2,7 +2,7 @@ package com.splitexpenses.backend.person;
 
 import java.util.List;
 
-import com.splitexpenses.backend.web.NameRequest;
+import com.splitexpenses.backend.common.NameRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;

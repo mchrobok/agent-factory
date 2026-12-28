@@ -13,8 +13,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.Instant;
 import java.util.List;
 
+import com.splitexpenses.backend.common.NotFoundException;
 import com.splitexpenses.backend.person.Person;
-import com.splitexpenses.backend.web.NotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -62,6 +62,13 @@ class GroupControllerTests {
 	@Test
 	void createRejectsTooLongName() throws Exception {
 		create(json("a".repeat(101))).andExpect(problem(400));
+
+		verifyNoInteractions(groupService);
+	}
+
+	@Test
+	void createRejectsControlCharacterInName() throws Exception {
+		create(json("A\\u0000")).andExpect(problem(400));
 
 		verifyNoInteractions(groupService);
 	}
