@@ -17,3 +17,6 @@ build/
 *.log
 .idea/
 .vscode/
+
+# Local handoff brief, not part of the framework
+split-wydatkow-brief.md
