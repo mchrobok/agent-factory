@@ -1,5 +1,8 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { ToastService } from './toast.service';
+
+/** Relative link of a group, same shape as the API's `shareUrl`. */
+export const groupSharePath = (groupId: string): string => `/g/${groupId}`;
 
 @Component({
   selector: 'app-share-link',
@@ -13,7 +16,10 @@ import { ToastService } from './toast.service';
   `,
 })
 export class ShareLink {
-  readonly url = input.required<string>();
+  /** Relative; shown and copied with the current origin. */
+  readonly path = input.required<string>();
+
+  protected readonly url = computed(() => location.origin + this.path());
 
   private readonly toast = inject(ToastService);
 

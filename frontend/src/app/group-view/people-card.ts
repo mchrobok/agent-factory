@@ -1,5 +1,6 @@
 import {
   Component,
+  DestroyRef,
   ElementRef,
   Injector,
   afterNextRender,
@@ -11,6 +12,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ApiError, GroupApiService, PERSON_HAS_EXPENSES, Person } from '../group-api.service';
 import { NAME_MAX_LENGTH, nameValidator } from '../name-validator';
@@ -38,6 +40,7 @@ export class PeopleCard {
   private readonly api = inject(GroupApiService);
   private readonly toast = inject(ToastService);
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly maxLength = NAME_MAX_LENGTH;
@@ -102,31 +105,34 @@ export class PeopleCard {
     }
     const duplicate = this.people().some((p) => normalize(p.name) === normalize(name));
     this.adding.set(true);
-    this.api.addPerson(this.groupId(), name).subscribe({
-      next: (person) => {
-        this.adding.set(false);
-        this.people.update((people) => [...people, person]);
-        // Keep a next name typed while the request was running.
-        if (control.value.trim() === name) {
-          control.reset();
-        }
-        if (duplicate) {
-          this.addNote.set(
-            `Added — note there is already someone called “${person.name}” in this group.`,
+    this.api
+      .addPerson(this.groupId(), name)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (person) => {
+          this.adding.set(false);
+          this.people.update((people) => [...people, person]);
+          // Keep a next name typed while the request was running.
+          if (control.value.trim() === name) {
+            control.reset();
+          }
+          if (duplicate) {
+            this.addNote.set(
+              `Added — note there is already someone called “${person.name}” in this group.`,
+            );
+          }
+          this.toast.success(`“${person.name}” added`);
+          this.addInput().nativeElement.focus();
+        },
+        error: (error: ApiError) => {
+          this.adding.set(false);
+          this.addError.set(
+            error.status === 400
+              ? 'That name was not accepted.'
+              : 'Could not add the person. Try again.',
           );
-        }
-        this.toast.success(`“${person.name}” added`);
-        this.addInput().nativeElement.focus();
-      },
-      error: (error: ApiError) => {
-        this.adding.set(false);
-        this.addError.set(
-          error.status === 400
-            ? 'That name was not accepted.'
-            : 'Could not add the person. Try again.',
-        );
-      },
-    });
+        },
+      });
   }
 
   protected startRename(person: Person): void {
@@ -155,29 +161,32 @@ export class PeopleCard {
       return;
     }
     this.renaming.set(true);
-    this.api.renamePerson(this.groupId(), id, control.value.trim()).subscribe({
-      next: (renamed) => {
-        this.renaming.set(false);
-        this.people.update((people) => people.map((p) => (p.id === id ? renamed : p)));
-        this.editingId.set(null);
-        this.addNote.set('');
-        this.toast.success('Name updated');
-        this.focusRenameButton(id);
-      },
-      error: (error: ApiError) => {
-        this.renaming.set(false);
-        if (error.status === 404) {
+    this.api
+      .renamePerson(this.groupId(), id, control.value.trim())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (renamed) => {
+          this.renaming.set(false);
+          this.people.update((people) => people.map((p) => (p.id === id ? renamed : p)));
           this.editingId.set(null);
-          this.reloadAfterMissing();
-        } else {
-          this.renameError.set(
-            error.status === 400
-              ? 'That name was not accepted.'
-              : 'Could not rename the person. Try again.',
-          );
-        }
-      },
-    });
+          this.addNote.set('');
+          this.toast.success('Name updated');
+          this.focusRenameButton(id);
+        },
+        error: (error: ApiError) => {
+          this.renaming.set(false);
+          if (error.status === 404) {
+            this.editingId.set(null);
+            this.reloadAfterMissing();
+          } else {
+            this.renameError.set(
+              error.status === 400
+                ? 'That name was not accepted.'
+                : 'Could not rename the person. Try again.',
+            );
+          }
+        },
+      });
   }
 
   protected cancelRemove(): void {
@@ -195,27 +204,30 @@ export class PeopleCard {
       return;
     }
     this.removing.set(true);
-    this.api.removePerson(this.groupId(), person.id).subscribe({
-      next: () => {
-        this.closeConfirm();
-        this.addNote.set('');
-        this.people.update((people) => people.filter((p) => p.id !== person.id));
-        this.toast.success(`“${person.name}” removed`);
-        this.focusAddInput();
-      },
-      error: (error: ApiError) => {
-        this.closeConfirm();
-        if (error.status === 409 && error.code === PERSON_HAS_EXPENSES) {
-          this.blocked.set(person);
-        } else if (error.status === 404) {
-          this.reloadAfterMissing();
+    this.api
+      .removePerson(this.groupId(), person.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.closeConfirm();
+          this.addNote.set('');
+          this.people.update((people) => people.filter((p) => p.id !== person.id));
+          this.toast.success(`“${person.name}” removed`);
           this.focusAddInput();
-        } else {
-          this.toast.error(`Could not remove “${person.name}”. Try again.`);
-          this.focusRemoveButton(person.id);
-        }
-      },
-    });
+        },
+        error: (error: ApiError) => {
+          this.closeConfirm();
+          if (error.status === 409 && error.code === PERSON_HAS_EXPENSES) {
+            this.blocked.set(person);
+          } else if (error.status === 404) {
+            this.reloadAfterMissing();
+            this.focusAddInput();
+          } else {
+            this.toast.error(`Could not remove “${person.name}”. Try again.`);
+            this.focusRemoveButton(person.id);
+          }
+        },
+      });
   }
 
   protected closeBlocked(): void {
@@ -242,10 +254,13 @@ export class PeopleCard {
   /** The person or group changed elsewhere: say so and show what the server has now. */
   private reloadAfterMissing(): void {
     this.toast.error('That person no longer exists. The list was reloaded.');
-    this.api.listPeople(this.groupId()).subscribe({
-      next: (people) => this.people.set(people),
-      error: () => this.toast.error('Could not reload the list. Reload the page.'),
-    });
+    this.api
+      .listPeople(this.groupId())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (people) => this.people.set(people),
+        error: () => this.toast.error('Could not reload the list. Reload the page.'),
+      });
   }
 
   private focusAddInput(): void {

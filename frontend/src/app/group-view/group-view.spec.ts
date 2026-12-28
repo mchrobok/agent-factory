@@ -234,6 +234,19 @@ describe('GroupView', () => {
       await page.settle();
       expect(page.text('add-note')).toBe('');
     });
+
+    it('A9: drops a pending add when the group changes', async () => {
+      await load();
+      await add('Ava');
+      const pending = http.expectOne(PEOPLE_URL);
+
+      id.set('other');
+      await page.settle();
+
+      expect(pending.cancelled).toBe(true);
+      expect(toast()).toBeNull();
+      http.expectOne('/api/groups/other').flush(group([], 'other', 'Poker'));
+    });
   });
 
   describe('rename', () => {

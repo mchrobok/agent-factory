@@ -2,7 +2,7 @@ import { Component, DestroyRef, OnInit, inject, input, signal } from '@angular/c
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { ApiError, Group, GroupApiService } from '../group-api.service';
-import { ShareLink } from '../shared/share-link';
+import { ShareLink, groupSharePath } from '../shared/share-link';
 import { PeopleCard } from './people-card';
 
 type LoadState = 'loading' | 'loaded' | 'not-found' | 'error';
@@ -20,7 +20,7 @@ export class GroupDetails implements OnInit {
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly group = signal<Group | null>(null);
-  protected readonly origin = location.origin;
+  protected readonly groupSharePath = groupSharePath;
 
   ngOnInit(): void {
     this.api

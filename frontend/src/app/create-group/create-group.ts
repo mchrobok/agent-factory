@@ -20,7 +20,6 @@ export class CreateGroup {
   protected readonly pending = signal(false);
   protected readonly failed = signal(false);
   protected readonly created = signal<CreatedGroup | null>(null);
-  protected readonly origin = location.origin;
 
   protected submit(): void {
     const name = this.form.controls.name;

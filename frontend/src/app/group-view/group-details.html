@@ -20,7 +20,7 @@
       <div class="card">
         <h1 data-testid="group-title">{{ group.name }}</h1>
         <p class="sub">Shared group · anyone with the link can edit</p>
-        <app-share-link [url]="origin + '/g/' + group.id" />
+        <app-share-link [path]="groupSharePath(group.id)" />
       </div>
 
       <app-people-card [groupId]="group.id" [initialPeople]="group.people" />
