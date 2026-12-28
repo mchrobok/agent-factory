@@ -37,7 +37,15 @@ the feature epics (groups, expenses, balances and settling) are built.
 - **Frontend ping page (E1 / T3).** The Angular app calls `GET /api/ping` through the dev proxy and
   shows the live backend value, or a visible error state when the backend is down. It proves the
   full frontend, backend and database stack is connected. No styling yet.
-- **Full local run** (database, backend and frontend with one or two commands) arrives with E1 / T4.
+- **Full local run (E1 / T4).** One or two commands (`run.ps1` on Windows, `run.sh` on Linux/macOS, see
+  `RUN.md`) start the whole app: database, backend, then frontend. The run prints READY only once the
+  backend health is `UP` and the proxied `/api/ping` responds. Open the frontend to see the live backend value.
+- **E1 skeleton complete.** Foundation-run increment delivered as one pull request (pending client merge approval).
+- **Known limitations (E1, deferred follow-ups).**
+  - Backend listens on port 8080 on all interfaces; bind to `127.0.0.1` before any deploy.
+  - Run scripts verified on Windows only; `run.sh` is not yet run on Linux/macOS.
+  - Run scripts do not auto-repair a stale or partial `node_modules`, and do not check the Node version up front.
+  - `RUN.md` port-owner troubleshooting is Windows-only; Linux/macOS equivalent (`lsof`) is missing.
 - **Per epic:** requirements and the solution design live in `context/epics/<epic>/`; decisions in
   `context/decisions/`; progress in `docs/STATUS.md`.
 
@@ -46,3 +54,4 @@ the feature epics (groups, expenses, balances and settling) are built.
 - E1 / T1 — backend scaffold, health and ping documented.
 - E1 / T2 — PostgreSQL via docker compose, Flyway migrations, health shows `db`.
 - E1 / T3 — Angular frontend scaffold, ping page, dev proxy for `/api/**`.
+- E1 / T4 — `run.ps1` / `run.sh` and `RUN.md`: one-or-two-command full local run. **E1 complete** (pending merge).

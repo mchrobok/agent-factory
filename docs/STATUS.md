@@ -4,15 +4,15 @@
 > Updated: 2026-12-28
 
 ## Current stage
-**E1 `foundation-run` — T3 done.** Angular frontend scaffold, ping page and dev proxy delivered
-(7 frontend unit tests passing, production build green, independent review approved).
-Next: **T4** (RUN.md + run scripts + end-to-end wiring).
+**E1 `foundation-run` — all tasks done.** Full local run (DB + backend + frontend, 1–2 commands) verified
+end-to-end; backend 12 and frontend 7 tests green. PR #5 open, awaiting client **approve-merge**.
+Next: **E2 `groups-people`**.
 
 ## Epics
 
 | Epic | Tasks | Done | State |
 |---|---|---|---|
-| E1 `foundation-run` | 4 | 3 | in progress (T1, T2, T3 done; T4 next) |
+| E1 `foundation-run` | 4 | 4 | increment complete, pending merge (PR #5) |
 | E2 `groups-people` | — | — | backlog |
 | E3 `expenses` | — | — | backlog |
 | E4 `balances-settle` | — | — | backlog |
@@ -26,7 +26,7 @@ Breakdown approved; per-epic `requirements.md` written. Domain decisions D1–D7
 | T1 Backend scaffold + health + ping | #1 | — | done |
 | T2 Postgres compose + Flyway | #2 | T1 | done |
 | T3 Angular scaffold + ping + proxy | #3 | T1 | done |
-| T4 RUN.md + run scripts + e2e wiring | #4 | T2, T3 | backlog |
+| T4 RUN.md + run scripts + e2e wiring | #4 | T2, T3 | done |
 
 ## Tasks in progress
 *(none — sequential: one task at a time)*
@@ -38,5 +38,5 @@ Breakdown approved; per-epic `requirements.md` written. Domain decisions D1–D7
 *(deploy starts in Phase 1.5)*
 
 ## How to run (local)
-*(see RUN.md — database (`docker compose up -d`), backend and frontend (`frontend/`, `npm start`) are runnable; one-command full run arrives with T4)*
+*(see RUN.md — full local run in 1–2 commands: `run.ps1` (Windows) or `run.sh` (Linux/macOS))*
 Note: `backend/mvnw` needs the executable bit committed (`git update-index --chmod=+x backend/mvnw`).
