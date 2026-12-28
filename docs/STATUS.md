@@ -4,18 +4,24 @@
 > Updated: 2026-12-29
 
 ## Current stage
-**E1 `foundation-run` — DONE (merged).** PR #5 squash-merged to `main` (commit `690329b`); Issues #1–#4
-closed. Full local run (DB + backend + frontend, 1–2 commands) verified end-to-end; backend 12 and
-frontend 7 tests green. Next: **E2 `groups-people`** (`start-epic groups-people`).
+**E2 `groups-people` — in progress (1/2 tasks).** T1 (backend: groups & people domain, schema, API)
+is DONE and merged to `main` via PR #8 (commit `6017947`); Issue #6 closed. Next: **T2 frontend**
+(Issue #7).
 
 ## Epics
 
 | Epic | Tasks | Done | State |
 |---|---|---|---|
 | E1 `foundation-run` | 4 | 4 | ✅ done (merged, PR #5) |
-| E2 `groups-people` | — | — | backlog |
+| E2 `groups-people` | 2 | 1 | in progress (1/2 tasks) |
 | E3 `expenses` | — | — | backlog |
 | E4 `balances-settle` | — | — | backlog |
+
+### E2 tasks (sequential, T1→T2 — both cover R1, R2)
+| Task | Issue | Depends on | State |
+|---|---|---|---|
+| T1 Backend: groups & people domain + schema + API | #6 | E1 | done (merged, PR #8) |
+| T2 Frontend: create group + group view, people management | #7 | T1 | todo |
 
 Breakdown approved; per-epic `requirements.md` written. Domain decisions D1–D7 recorded in
 `context/epics/BACKLOG.md`. E1 task breakdown lives in `context/epics/foundation-run/solution_design.md`.

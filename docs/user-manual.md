@@ -23,11 +23,25 @@ the feature epics (groups, expenses, balances and settling) are built.
   overridable via `SPRING_DATASOURCE_URL` / `_USERNAME` / `_PASSWORD`.
 - **Schema changes via Flyway (ADR-0001).** Migrations in `backend/src/main/resources/db/migration`
   run automatically at backend startup. Never edit an applied migration; new schema is a new
-  `V<n>__*.sql` file (domain tables start in E2).
+  `V<n>__*.sql` file (domain tables: `V2__groups_people.sql` from E2).
 - **Dev-time frontend-to-backend calls go through the Angular dev-server proxy (ADR-0003).**
   Frontend code uses relative `/api/**` paths only: no hard-coded host and no backend CORS.
 - **Frontend conventions (E1 / T3).** Angular, standalone components, zoneless change detection,
   state in signals, `HttpClient` for calls. Unit tests run with Vitest.
+
+## Groups & people (E2)
+- **Create a group.** A group has a required name and gets a non-guessable share link. Anyone with
+  the link can open and edit it. There is no login (D1).
+- **People are names, not accounts.** You can add, list, rename, and remove people in a group.
+  Duplicate names are allowed.
+- **Removing a person (D4).** Removal is allowed only when the person has no expenses. This rule is
+  designed now and enforced from E3. In E2, removal always succeeds.
+- **API surface (`/api`).**
+  - `POST /api/groups`, `GET /api/groups/{groupId}`: create and open a group.
+  - `GET` / `POST /api/groups/{groupId}/people`: list and add people.
+  - `PATCH` / `DELETE /api/groups/{groupId}/people/{personId}`: rename and remove a person.
+  - Group ids in URLs are opaque public ids. Errors follow RFC 7807 (`ProblemDetail`).
+- **Persistence.** Spring Data JDBC with Flyway migration `V2__groups_people.sql` (ADR-0005).
 
 ## How it works
 - **Backend skeleton (E1 / T1).** `GET /api/ping` returns `{status, service, time}`.
@@ -55,3 +69,4 @@ the feature epics (groups, expenses, balances and settling) are built.
 - E1 / T2 — PostgreSQL via docker compose, Flyway migrations, health shows `db`.
 - E1 / T3 — Angular frontend scaffold, ping page, dev proxy for `/api/**`.
 - E1 / T4 — `run.ps1` / `run.sh` and `RUN.md`: one-or-two-command full local run. **E1 complete** (pending merge).
+- E2 / T1 — groups & people domain, Flyway V2, REST API, D4 remove seam (merged, PR #8).
