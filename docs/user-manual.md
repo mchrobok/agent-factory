@@ -25,12 +25,18 @@ the feature epics (groups, expenses, balances and settling) are built.
   run automatically at backend startup. Never edit an applied migration; new schema is a new
   `V<n>__*.sql` file (domain tables start in E2).
 - **Dev-time frontend-to-backend calls go through the Angular dev-server proxy (ADR-0003).**
+  Frontend code uses relative `/api/**` paths only: no hard-coded host and no backend CORS.
+- **Frontend conventions (E1 / T3).** Angular, standalone components, zoneless change detection,
+  state in signals, `HttpClient` for calls. Unit tests run with Vitest.
 
 ## How it works
 - **Backend skeleton (E1 / T1).** `GET /api/ping` returns `{status, service, time}`.
 - **Database and migrations (E1 / T2).** The backend boots against PostgreSQL, with the schema managed
   by Flyway. `GET /actuator/health` returns `UP` with a `db` component (`UP` when connected).
   Run instructions: `RUN.md`.
+- **Frontend ping page (E1 / T3).** The Angular app calls `GET /api/ping` through the dev proxy and
+  shows the live backend value, or a visible error state when the backend is down. It proves the
+  full frontend, backend and database stack is connected. No styling yet.
 - **Full local run** (database, backend and frontend with one or two commands) arrives with E1 / T4.
 - **Per epic:** requirements and the solution design live in `context/epics/<epic>/`; decisions in
   `context/decisions/`; progress in `docs/STATUS.md`.
@@ -39,3 +45,4 @@ the feature epics (groups, expenses, balances and settling) are built.
 *Change history kept by the factory; each entry references a task/epic.*
 - E1 / T1 — backend scaffold, health and ping documented.
 - E1 / T2 — PostgreSQL via docker compose, Flyway migrations, health shows `db`.
+- E1 / T3 — Angular frontend scaffold, ping page, dev proxy for `/api/**`.
