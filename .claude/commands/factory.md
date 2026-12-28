@@ -29,5 +29,6 @@ Argument: `$ARGUMENTS`
 
 Rules: sequential execution; no guessing (→ the epic's `context/epics/<epic>/OPEN-QUESTIONS.md` + `needs-client-input`);
 enforce gates; the PO ensures **coverage** (every project requirement → an epic; every epic
-requirement → a task); after each task update ADR, user-manual, STATUS, board, and keep `RUN.md` current.
-Deploy stays off in MVP.
+requirement → a task). **Code review runs on a pull request**: each task gets a branch + PR, the
+review happens on the PR, and it merges only after the client approves (gate `approve-merge`).
+After each task update ADR, user-manual, STATUS, board, and keep `RUN.md` current. Deploy stays off in MVP.

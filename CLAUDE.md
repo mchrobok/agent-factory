@@ -27,6 +27,8 @@ The main session is the **PO-orchestrator** — the **only** interface to the cl
 ## Process
 Follow `.agent-factory/process/README.md`. Default task stages:
 `po-refine → ux-design (UI only) → architect-analysis → test-design → implement → code-review → verify → document`.
+**Code review happens on a pull request**: each task runs on its own branch with a PR; the lens review
+and the client's review happen on the PR, and it merges only after the client approves (gate `approve-merge`).
 Gates (`process.*.gates`) are points where the PO **stops and asks the client** before continuing.
 
 ## Project modes
@@ -65,8 +67,9 @@ Every increment ships `RUN.md` with **one or two commands** to run the whole app
 
 ## Tool board — GitHub (active)
 Board operations go through the GitHub adapter (`.agent-factory/adapters/github/`). Factory notes
-become **real GitHub Issues**: epic → Milestone, task → Issue, state → labels, PO question → comment
-+ `needs-client-input` label. See the adapter README.
+become **real GitHub artifacts**: epic → Milestone, task → Issue, state → labels, PO question → comment
++ `needs-client-input` label, and **code review → a pull request** (one branch + PR per task, merged
+after the client approves). See the adapter README.
 
 ## Ambiguity — DO NOT GUESS
 Missing or unclear info → do not invent domain decisions. Add a plain-language question to

@@ -16,11 +16,11 @@ and gates are active comes from `process.*` in `factory.config.yaml`.
 | UX design | `state:ux-design` | UX Designer | **UI epics** — epic-level **HTML mockups**; tasks just reference them (short what & how) |
 | Architecture | `state:architecture` | Architect | solution design + test approach |
 | Test design | `state:test-design` | Tester | test cases |
-| Implement | `state:implement` | Developer | code |
-| Code review (CR) | `state:code-review` | Developer | explicit review by lenses |
-| Verify | `state:verify` | Tester | run tests, verify acceptance |
+| Implement | `state:implement` | Developer | code on branch `task/<issue>`, then open the PR |
+| Code review (CR) | `state:code-review` | Developer | lens review **on the PR**; client may review on GitHub |
+| Verify | `state:verify` | Tester | tests + CI green on the PR |
 | Document | `state:document` | Scribe | user-manual + ADR + STATUS + board |
-| Done | `state:done` | — | task finished |
+| Done | `state:done` | — | PR merged (after ⟨GATE approve-merge⟩), task finished |
 | Client question | `needs-client-input` | PO | blocked on client answer |
 
 ## Execution rule
@@ -41,9 +41,12 @@ backlog
   → [Architect] architecture       (update solution_design.md if needed)
   → ⟨GATE approve-approach⟩         (if active: PO asks client)
   → [Tester] test-design           (QA plan to context/epics/<epic>/qa/)
-  → [Developer] implement
-  → [Developer] code-review (CR)   (lenses: security/architecture/consistency/clean-code)
-  → [Tester] verify                (fail → back to implement)
+  → [Developer] implement          (branch task/<issue>, commits)
+  → [Developer] open PR            (links the Issue: "Closes #<issue>")
+  → [Developer] code-review (CR)   (lenses posted ON the PR; client may review on GitHub)
+  → [Tester] verify                (tests + CI green on the PR; fail → back to implement)
+  → ⟨GATE approve-merge⟩            (PO asks the client to approve the merge)
+  → merge PR                       (closes the Issue)
   → [Scribe] document              (ADR + user-manual + STATUS + board)
   → done
 ```
@@ -96,9 +99,12 @@ Each increment ships `RUN.md` (1-2 commands to run the whole app locally). See `
 
 A gate = stop and **ask the client** before the next step. The PO asks in plain Polish.
 `approve-breakdown` (after the project → epics split, greenfield), `approve-epic` (after epic
-analysis), `approve-approach` (after task analysis), `approve-increment` (after the epic increment).
+analysis), `approve-approach` (after task analysis), `approve-merge` (before merging a task's PR),
+`approve-increment` (after the epic increment).
 
 ## Board = GitHub (active)
 
 Every epic → Milestone, every task → Issue, stage → label, PO question → Issue comment +
-`needs-client-input`. See `.agent-factory/adapters/github/README.md`.
+`needs-client-input`, and **code review → a pull request** (one branch + PR per task; the lens
+review and the client's review happen on the PR; merge after `approve-merge` closes the Issue).
+See `.agent-factory/adapters/github/README.md`.

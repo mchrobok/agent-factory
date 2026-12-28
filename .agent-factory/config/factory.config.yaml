@@ -14,7 +14,7 @@ project:
 
 # --- Tool adapters (swappable per project) ---
 tools:
-  vcs:    { provider: github }                       # github | gitlab
+  vcs:    { provider: github, pull_requests: true, branch_prefix: "task/" }  # one branch + PR per task; review on the PR
   board:  { provider: github, create_issues: true }  # factory notes become real Issues
   ci:     { provider: github-actions }               # github-actions | gitlab-ci | none
   deploy: { enabled: false, level: epic }            # off in MVP; on from Phase 1.5
@@ -37,15 +37,17 @@ team:
   scribe:        { model: haiku }
 
 # --- Process: steps and gates ---
-# ux-design runs only for UI epics. code-review (CR) is an explicit, named stage.
+# ux-design runs only for UI epics. Code review runs on a pull request (one branch + PR per task).
 process:
   project:
     gates:
       approve-breakdown: required    # client approves the epic split (greenfield) before any epic starts
   default:
     steps: [po-refine, ux-design, architect-analysis, test-design, implement, code-review, verify, document]
+    code_review: { via: pull_request }   # each task = branch + PR; review and client approval happen on the PR
     gates:
       approve-approach:  required
+      approve-merge:     required         # client approves merging the task PR before it lands
       approve-increment: optional
   epic:
     deploy-step: false

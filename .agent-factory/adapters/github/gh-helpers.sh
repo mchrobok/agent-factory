@@ -7,6 +7,9 @@
 #   sh gh-helpers.sh move <issue-number> <stage>
 #   sh gh-helpers.sh comment <issue-number> "<text>"
 #   sh gh-helpers.sh ask-client <issue-number> "<question>"
+#   sh gh-helpers.sh open-pr <issue-number> "<title>" "<body>"
+#   sh gh-helpers.sh review-pr <pr-number> "<review text>"
+#   sh gh-helpers.sh merge-pr <pr-number>
 set -eu
 
 STATES="backlog po-refine ux-design architecture test-design implement code-review verify document done"
@@ -56,6 +59,24 @@ cmd_ask_client() {
   echo "Question added to issue #$issue."
 }
 
+# Open a PR for the current (pushed) branch, linking the task Issue.
+cmd_open_pr() {
+  issue="$1"; title="$2"; body="${3:-Implements task #$issue.}"
+  gh pr create --title "$title" --body "$body
+
+Closes #$issue"
+}
+
+# Post a code review on a PR (lens findings as a review comment).
+cmd_review_pr() {
+  pr="$1"; shift; gh pr review "$pr" --comment --body "$*"
+}
+
+# Merge a PR — only after the client approved (gate approve-merge). Squash + delete branch.
+cmd_merge_pr() {
+  pr="$1"; gh pr merge "$pr" --squash --delete-branch
+}
+
 case "${1:-}" in
   init)         cmd_init ;;
   create-epic)  shift; cmd_create_epic "$@" ;;
@@ -63,5 +84,8 @@ case "${1:-}" in
   move)         shift; cmd_move "$@" ;;
   comment)      shift; cmd_comment "$@" ;;
   ask-client)   shift; cmd_ask_client "$@" ;;
+  open-pr)      shift; cmd_open_pr "$@" ;;
+  review-pr)    shift; cmd_review_pr "$@" ;;
+  merge-pr)     shift; cmd_merge_pr "$@" ;;
   *) echo "Unknown command. See header." >&2; exit 1 ;;
 esac
