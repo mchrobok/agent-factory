@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: split-expenses-backend
+  datasource:
+    # Local development defaults, matching docker-compose.yml.
+    # Override with SPRING_DATASOURCE_URL, SPRING_DATASOURCE_USERNAME, SPRING_DATASOURCE_PASSWORD.
+    url: jdbc:postgresql://localhost:5432/splitexpenses
+    username: splitexpenses
+    password: splitexpenses
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-components: always
