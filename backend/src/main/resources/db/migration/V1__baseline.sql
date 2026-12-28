@@ -1,0 +1,1 @@
+-- Baseline migration: intentionally empty. Proves the Flyway pipeline; domain tables start in E2.

@@ -4,14 +4,14 @@
 > Updated: 2026-12-28
 
 ## Current stage
-**E1 `foundation-run` — T1 done.** Backend scaffold, health and ping delivered (Spring Boot 4.2.1,
-7 tests passing, independent review approved). Next: **T2** (Postgres compose + Flyway).
+**E1 `foundation-run` — T2 done.** PostgreSQL via docker compose and Flyway wiring delivered
+(12 tests passing, independent review approved). Next: **T3** (Angular scaffold + ping + dev proxy).
 
 ## Epics
 
 | Epic | Tasks | Done | State |
 |---|---|---|---|
-| E1 `foundation-run` | 4 | 1 | in progress (T1 done; T2 next) |
+| E1 `foundation-run` | 4 | 2 | in progress (T1, T2 done; T3 next) |
 | E2 `groups-people` | — | — | backlog |
 | E3 `expenses` | — | — | backlog |
 | E4 `balances-settle` | — | — | backlog |
@@ -23,7 +23,7 @@ Breakdown approved; per-epic `requirements.md` written. Domain decisions D1–D7
 | Task | Issue | Depends on | State |
 |---|---|---|---|
 | T1 Backend scaffold + health + ping | #1 | — | done |
-| T2 Postgres compose + Flyway | #2 | T1 | backlog |
+| T2 Postgres compose + Flyway | #2 | T1 | done |
 | T3 Angular scaffold + ping + proxy | #3 | T1 | backlog |
 | T4 RUN.md + run scripts + e2e wiring | #4 | T2, T3 | backlog |
 
@@ -37,5 +37,5 @@ Breakdown approved; per-epic `requirements.md` written. Domain decisions D1–D7
 *(deploy starts in Phase 1.5)*
 
 ## How to run (local)
-*(see RUN.md — backend only for now; full 1-2 command run arrives with T4)*
+*(see RUN.md — backend + database (`docker compose up -d`) for now; full 1-2 command run arrives with T4)*
 Note: `backend/mvnw` needs the executable bit committed (`git update-index --chmod=+x backend/mvnw`).

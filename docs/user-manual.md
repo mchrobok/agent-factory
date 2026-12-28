@@ -18,12 +18,18 @@ the feature epics (groups, expenses, balances and settling) are built.
 - **Layout (ADR-0002).** One repository with `backend/` (Spring Boot, Maven wrapper `./mvnw`),
   `frontend/` (Angular), and root-level infrastructure and run files.
 - **Java 21 / Spring Boot 4.x (ADR-0004).** Backend targets Java release 21; Spring Boot 4.2.1 today.
-- **Schema changes via Flyway (ADR-0001).** Applies from the database task (T2) onward.
+- **Local database (dev only).** PostgreSQL 17 runs via `docker-compose.yml`, bound to loopback
+  (`127.0.0.1:5432`). Credentials are local dev defaults, not secrets. The backend datasource is
+  overridable via `SPRING_DATASOURCE_URL` / `_USERNAME` / `_PASSWORD`.
+- **Schema changes via Flyway (ADR-0001).** Migrations in `backend/src/main/resources/db/migration`
+  run automatically at backend startup. Never edit an applied migration; new schema is a new
+  `V<n>__*.sql` file (domain tables start in E2).
 - **Dev-time frontend-to-backend calls go through the Angular dev-server proxy (ADR-0003).**
 
 ## How it works
-- **Backend skeleton (E1 / T1).** The backend runs on its own. `GET /api/ping` returns
-  `{status, service, time}`; `GET /actuator/health` returns `UP`. No database yet (arrives in T2).
+- **Backend skeleton (E1 / T1).** `GET /api/ping` returns `{status, service, time}`.
+- **Database and migrations (E1 / T2).** The backend boots against PostgreSQL, with the schema managed
+  by Flyway. `GET /actuator/health` returns `UP` with a `db` component (`UP` when connected).
   Run instructions: `RUN.md`.
 - **Full local run** (database, backend and frontend with one or two commands) arrives with E1 / T4.
 - **Per epic:** requirements and the solution design live in `context/epics/<epic>/`; decisions in
@@ -32,3 +38,4 @@ the feature epics (groups, expenses, balances and settling) are built.
 ---
 *Change history kept by the factory; each entry references a task/epic.*
 - E1 / T1 — backend scaffold, health and ping documented.
+- E1 / T2 — PostgreSQL via docker compose, Flyway migrations, health shows `db`.

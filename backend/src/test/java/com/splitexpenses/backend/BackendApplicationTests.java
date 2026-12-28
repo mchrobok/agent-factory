@@ -12,14 +12,10 @@ import java.time.Instant;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-class BackendApplicationTests {
+class BackendApplicationTests extends AbstractIntegrationTest {
 
 	@Autowired
 	private MockMvc mockMvc;
@@ -53,8 +49,6 @@ class BackendApplicationTests {
 
 	@Test
 	void healthIsUp() throws Exception {
-		// T1 has no datasource; Actuator hides components by default, so only top-level
-		// status is asserted here. A `db: UP` component check belongs to T2 (see ADR-0001).
 		mockMvc.perform(get("/actuator/health"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.status").value("UP"));

@@ -80,12 +80,19 @@ Topology notes:
   Keep it dependency-light (no DB read required) — its job is to prove FE↔BE wiring.
 - **Frontend ping page**: on load, calls relative `GET /api/ping` via `HttpClient`, renders the
   returned `status`/`time` as a live value, and shows an error state if the call fails.
-- **Datasource (backend `application.yml`)**: Postgres URL/user/password from env/compose defaults;
-  Flyway enabled (default) with migrations at `classpath:db/migration`.
+- **Datasource + Flyway (backend, Boot 4.x)**: add `spring-boot-starter-jdbc` (auto-configured
+  `DataSource` + HikariCP) and `org.postgresql:postgresql` (JDBC driver). For Flyway to auto-run
+  `migrate()` on startup, **`flyway-core` alone is not enough on Boot 4.x** — add
+  `spring-boot-starter-flyway` **plus** the Postgres module `org.flywaydb:flyway-database-postgresql`
+  (required for any non-embedded DB; see ADR-0001). In `application.yml`: Postgres URL/user/password
+  from env/compose defaults; Flyway enabled (default) with migrations at `classpath:db/migration`.
+  Flyway autowires the primary `DataSource` — no manual trigger.
 - **Baseline migration**: `backend/src/main/resources/db/migration/V1__baseline.sql` — may contain
   only a comment; its purpose is to exercise Flyway. No domain tables (those start in E2).
 - **docker-compose.yml**: one `db` service — Postgres image, env (`POSTGRES_DB/USER/PASSWORD`),
-  port `5432:5432`, named volume `pgdata`, a `healthcheck` (`pg_isready`) so the backend can wait.
+  port `127.0.0.1:5432:5432` (bound to loopback — dev creds are not exposed on other interfaces),
+  named volume `pgdata`, a TCP `healthcheck` (`pg_isready -h 127.0.0.1`) so the backend can wait
+  (socket-only readiness during first init can report healthy too early). *(PO-ratified hardening from T2 code review.)*
 
 ### Edge cases to handle
 - Backend starts before Postgres is ready → rely on compose `healthcheck` + start order; the run
@@ -105,6 +112,18 @@ Lightweight — this is a skeleton, so tests prove wiring, not behavior.
   web starter does not pull it in on 4.x).
 - **Backend (integration, recommended)**: `@SpringBootTest` with **Testcontainers Postgres** booting
   the context so **Flyway applies `V1__baseline.sql` cleanly** and `/actuator/health` reports `db: UP`.
+  **Strategy (ratified, Boot 4.x):** a shared `@TestConfiguration(proxyBeanMethods = false)` exposing
+  `@Bean @ServiceConnection PostgreSQLContainer` (Spring manages the container lifecycle as a bean and
+  wires `JdbcConnectionDetails` automatically), `@Import`ed by an `AbstractIntegrationTest` base
+  (`@SpringBootTest` + `@AutoConfigureMockMvc`). T1 and T2 integration tests extend the base, so they
+  share **one cached ApplicationContext and one container**. Test-scope deps: `spring-boot-testcontainers`,
+  `org.testcontainers:testcontainers-postgresql`. Add `org.testcontainers:testcontainers-junit-jupiter`
+  only if a test uses the static-field `@Container`/`@Testcontainers` style — the bean-based
+  `@ServiceConnection` approach here does not require it.
+  > **Correction (Testcontainers 2.x, managed by Boot 4.2.1 — verified by `./mvnw validate`):** the
+  > module is `testcontainers-postgresql` (the old `org.testcontainers:postgresql` does not resolve),
+  > the JUnit module is `testcontainers-junit-jupiter`, and `PostgreSQLContainer` is **non-generic**
+  > (use `PostgreSQLContainer`, not `PostgreSQLContainer<?>`). PO-ratified naming fix; strategy unchanged.
 - **Frontend (unit)**: service/component spec using `HttpClientTesting` to assert the ping call hits
   `/api/ping` and renders the value (and the error branch).
 - **End-to-end (manual acceptance)**: follow `RUN.md`; confirm the browser page shows a live value
@@ -119,7 +138,7 @@ All tasks cover **R-RUN**. Sizes ~½–1 day each; independently reviewable.
 | # | Task | Depends on | Covers | Acceptance (one line) |
 |---|---|---|---|---|
 | **T1** | **Backend scaffold + health + ping endpoint** — Spring Boot (Maven, `mvnw`), Actuator health, `GET /api/ping` returning the JSON contract. No DB yet. | — | R-RUN | `./mvnw spring-boot:run` starts the backend; `/actuator/health` and `/api/ping` return 200 with the expected shapes. |
-| **T2** | **Postgres via docker compose + Flyway wiring** — `docker-compose.yml` (Postgres + volume + healthcheck); backend datasource config; `flyway-core` + `flyway-database-postgresql`; `V1__baseline.sql`. | T1 | R-RUN | `docker compose up -d` starts Postgres; backend boots against it, Flyway applies the baseline, `/actuator/health` shows `db: UP`. |
+| **T2** | **Postgres via docker compose + Flyway wiring** — `docker-compose.yml` (Postgres + volume + healthcheck); backend datasource config; Boot 4.x deps: `spring-boot-starter-flyway` + `org.flywaydb:flyway-database-postgresql` + `org.postgresql:postgresql` + `spring-boot-starter-jdbc`; `V1__baseline.sql`. | T1 | R-RUN | `docker compose up -d` starts Postgres; backend boots against it, Flyway applies the baseline, `/actuator/health` shows `db: UP`. |
 | **T3** | **Angular scaffold + ping page + dev proxy** — `ng new` app, `proxy.conf.json` (`/api/**`→`:8080`) wired in `angular.json`, a page that fetches `/api/ping` via `HttpClient` and shows the live value + error state. | T1 | R-RUN | With backend running, `ng serve` page displays the live value fetched from `/api/ping`. |
 | **T4** | **RUN.md + run scripts + end-to-end wiring** — `run.ps1`/`run.sh` (DB → backend → frontend), `RUN.md` with the 1–2 commands, resolved versions, troubleshooting; verify the full chain. | T2, T3 | R-RUN | Following `RUN.md` brings up DB + backend + frontend; the browser shows a live backend value end-to-end. |
 
