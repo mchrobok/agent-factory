@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Split Expenses — E2 Groups &amp; People (mockup)</title>
+<style>
+  /* ---- Design tokens (neutral product styling, not brand-specific) ---- */
+  :root {
+    --bg:        #f4f5f7;
+    --surface:   #ffffff;
+    --surface-2: #f9fafb;
+    --border:    #e3e6ea;
+    --border-strong: #cdd2d9;
+    --text:      #1b2430;
+    --text-muted:#5c6673;
+    --text-faint:#8a929d;
+    --accent:    #2f6fed;
+    --accent-ink:#1f52bd;
+    --accent-soft:#e9f0fe;
+    --danger:    #c0392b;
+    --danger-soft:#fbeceb;
+    --warn:      #b7791f;
+    --warn-soft: #fdf5e6;
+    --ok:        #2f8f5b;
+    --radius:    12px;
+    --radius-sm: 8px;
+    --shadow:    0 1px 2px rgba(16,24,40,.06), 0 6px 24px rgba(16,24,40,.07);
+    --shadow-sm: 0 1px 2px rgba(16,24,40,.08);
+    --font: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html,body { margin:0; padding:0; }
+  body {
+    font-family: var(--font);
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---- Mockup chrome (NOT part of product UI — a toolbar to switch screens) ---- */
+  .mock-bar {
+    position: sticky; top:0; z-index: 50;
+    display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+    padding:10px 16px;
+    background:#11161d; color:#e8ebef;
+    font-size:13px;
+  }
+  .mock-bar strong { font-weight:600; margin-right:8px; letter-spacing:.2px; }
+  .mock-bar button {
+    font: inherit; cursor:pointer;
+    background:#1e2733; color:#cbd3dd;
+    border:1px solid #2c3744; border-radius:999px;
+    padding:5px 12px;
+  }
+  .mock-bar button:hover { background:#27323f; color:#fff; }
+  .mock-bar button.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .mock-bar .spacer { flex:1; }
+  .mock-bar .hint { color:#8793a1; }
+
+  /* ---- App shell ---- */
+  .app { max-width: 760px; margin: 0 auto; padding: 28px 20px 80px; }
+
+  .topbar {
+    display:flex; align-items:center; gap:10px;
+    margin-bottom: 26px;
+  }
+  .logo {
+    width:34px; height:34px; border-radius:9px;
+    background: linear-gradient(135deg, var(--accent), #6a8cf0);
+    display:grid; place-items:center; color:#fff; font-weight:700; font-size:16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .brand { font-weight:650; font-size:17px; letter-spacing:.2px; }
+  .brand small { display:block; font-weight:400; font-size:12px; color:var(--text-faint); letter-spacing:0; }
+
+  /* ---- Cards ---- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+  }
+  .card + .card { margin-top: 18px; }
+
+  h1 { font-size: 22px; margin: 0 0 6px; letter-spacing:.2px; }
+  h2 { font-size: 15px; margin: 0; letter-spacing:.2px; }
+  .sub { color: var(--text-muted); font-size: 14px; margin: 0 0 20px; }
+
+  /* ---- Forms ---- */
+  label.field { display:block; margin-bottom: 16px; }
+  label.field .lbl { display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:var(--text); }
+  input[type="text"] {
+    width:100%; font: inherit; color:var(--text);
+    padding:11px 13px;
+    border:1px solid var(--border-strong); border-radius: var(--radius-sm);
+    background:var(--surface);
+  }
+  input[type="text"]:focus { outline: 3px solid var(--accent-soft); border-color: var(--accent); }
+  input[type="text"]::placeholder { color: var(--text-faint); }
+  .help { font-size:12px; color:var(--text-faint); margin-top:6px; }
+
+  .btn {
+    font: inherit; font-weight:600; cursor:pointer;
+    padding:10px 18px; border-radius: var(--radius-sm);
+    border:1px solid transparent; background:var(--accent); color:#fff;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn:hover { background:var(--accent-ink); }
+  .btn.secondary { background:var(--surface); color:var(--text); border-color:var(--border-strong); }
+  .btn.secondary:hover { background:var(--surface-2); }
+  .btn.ghost { background:transparent; color:var(--accent); border-color:transparent; padding:8px 10px; }
+  .btn.ghost:hover { background:var(--accent-soft); }
+  .btn.danger-ghost { background:transparent; color:var(--danger); border-color:transparent; padding:8px 10px; }
+  .btn.danger-ghost:hover { background:var(--danger-soft); }
+  .btn.sm { padding:7px 12px; font-size:13px; }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+
+  .row { display:flex; gap:10px; align-items:center; }
+  .row.end { justify-content:flex-end; }
+
+  /* ---- Share link box ---- */
+  .sharebox {
+    display:flex; gap:8px; align-items:stretch;
+    background: var(--surface-2);
+    border:1px dashed var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding:8px 8px 8px 12px;
+  }
+  .sharebox code {
+    flex:1; align-self:center;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size:13px; color:var(--text); word-break:break-all;
+  }
+
+  /* ---- People list ---- */
+  .section-head {
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    margin-bottom:14px;
+  }
+  .count-pill {
+    font-size:12px; font-weight:600; color:var(--text-muted);
+    background:var(--surface-2); border:1px solid var(--border);
+    border-radius:999px; padding:2px 9px;
+  }
+  ul.people { list-style:none; margin:0; padding:0; }
+  ul.people li {
+    display:flex; align-items:center; gap:12px;
+    padding:12px 4px;
+    border-top:1px solid var(--border);
+  }
+  ul.people li:first-child { border-top:none; }
+  .avatar {
+    width:34px; height:34px; border-radius:50%; flex:none;
+    display:grid; place-items:center; font-size:13px; font-weight:700; color:#fff;
+  }
+  .nm { flex:1; font-weight:550; }
+  .nm .dup { font-size:11px; font-weight:600; color:var(--warn); background:var(--warn-soft);
+             border:1px solid #f0e2c4; border-radius:999px; padding:1px 7px; margin-left:8px; }
+  .person-actions { display:flex; gap:2px; }
+
+  /* add-person inline form */
+  .add-row {
+    display:flex; gap:10px; align-items:stretch;
+    margin-top:16px; padding-top:16px; border-top:1px solid var(--border);
+  }
+  .add-row input { flex:1; }
+
+  /* empty state */
+  .empty {
+    text-align:center; padding:28px 16px; color:var(--text-muted);
+  }
+  .empty .ico {
+    width:52px; height:52px; margin:0 auto 12px; border-radius:50%;
+    background:var(--accent-soft); color:var(--accent); display:grid; place-items:center; font-size:24px;
+  }
+  .empty p { margin:4px 0 0; font-size:14px; }
+
+  /* future / coming-soon area (visual room for later epics) */
+  .future {
+    margin-top:18px; border:1px dashed var(--border-strong); border-radius:var(--radius);
+    padding:20px 24px; background:repeating-linear-gradient(45deg,#fbfcfd,#fbfcfd 10px,#f6f8fa 10px,#f6f8fa 20px);
+    color:var(--text-faint);
+  }
+  .future h2 { color:var(--text-muted); }
+  .future .mini { font-size:13px; margin-top:4px; }
+  .future .tag { float:right; font-size:11px; font-weight:700; letter-spacing:.4px;
+    color:var(--text-faint); border:1px solid var(--border-strong); border-radius:999px; padding:2px 10px; }
+
+  /* inline rename editor */
+  .rename-edit { flex:1; display:flex; gap:8px; align-items:center; }
+  .rename-edit input { flex:1; }
+
+  /* ---- Toast ---- */
+  .toast {
+    position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px);
+    background:#11161d; color:#fff; padding:11px 18px; border-radius:999px;
+    font-size:14px; box-shadow: var(--shadow); opacity:0; pointer-events:none;
+    transition: opacity .2s, transform .2s; z-index:60;
+    display:flex; align-items:center; gap:9px;
+  }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  .toast .dot { width:8px; height:8px; border-radius:50%; background:var(--ok); }
+
+  /* ---- Modal ---- */
+  .modal-backdrop {
+    position:fixed; inset:0; background:rgba(16,24,40,.42);
+    display:none; place-items:center; z-index:70; padding:20px;
+  }
+  .modal-backdrop.show { display:grid; }
+  .modal {
+    background:var(--surface); border-radius:var(--radius); box-shadow:var(--shadow);
+    max-width:420px; width:100%; padding:24px;
+  }
+  .modal h3 { margin:0 0 8px; font-size:17px; }
+  .modal p { margin:0 0 20px; color:var(--text-muted); font-size:14px; }
+  .modal .msg-block {
+    background:var(--warn-soft); border:1px solid #f0e2c4; color:#7a561a;
+    border-radius:var(--radius-sm); padding:12px 14px; font-size:13px; margin:-4px 0 20px;
+  }
+  .modal .msg-block.danger { background:var(--danger-soft); border-color:#f1cfcb; color:#8f2c20; }
+
+  .screen { display:none; }
+  .screen.active { display:block; }
+
+  @media (max-width:560px){
+    .app { padding:20px 14px 70px; }
+    .card { padding:18px; }
+    .add-row { flex-direction:column; }
+    .mock-bar { font-size:12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ MOCKUP TOOLBAR (not part of product) ============ -->
+<div class="mock-bar" role="toolbar" aria-label="Mockup screen switcher">
+  <strong>E2 mockup</strong>
+  <button data-go="create" class="active">1 · Create group</button>
+  <button data-go="created">2 · Group created</button>
+  <button data-go="group">3 · Group view (people)</button>
+  <button data-go="empty">4 · Group view (empty)</button>
+  <span class="spacer"></span>
+  <span class="hint">clickable prototype — click within screens too</span>
+</div>
+
+<div class="app">
+  <div class="topbar">
+    <div class="logo">S</div>
+    <div class="brand">Split Expenses<small>share a group by link — no account needed</small></div>
+  </div>
+
+  <!-- ============ SCREEN 1 — CREATE GROUP ============ -->
+  <section id="screen-create" class="screen active">
+    <div class="card">
+      <h1>Create a group</h1>
+      <p class="sub">Give your group a name. You'll get a link to share with everyone in it — no sign-up, no login.</p>
+
+      <label class="field">
+        <span class="lbl">Group name</span>
+        <input type="text" id="newGroupName" placeholder="e.g. Flat 3B, Spain trip, Poker night" value="Spain trip" autocomplete="off" />
+        <span class="help">A short name so everyone recognises the group. Required.</span>
+      </label>
+
+      <div class="row end">
+        <button class="btn" data-go="created">Create group</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN 2 — GROUP CREATED (success + share link) ============ -->
+  <section id="screen-created" class="screen">
+    <div class="card">
+      <div class="row" style="gap:12px; margin-bottom:6px;">
+        <div class="avatar" style="background:#2f8f5b; width:38px; height:38px; font-size:18px;">✓</div>
+        <h1 style="margin:0;">Group created</h1>
+      </div>
+      <p class="sub">“Spain trip” is ready. Share this link with everyone — anyone who opens it can view and edit the group.</p>
+
+      <span class="lbl" style="font-size:13px; font-weight:600; display:block; margin-bottom:6px;">Shareable link</span>
+      <div class="sharebox">
+        <code id="shareUrl">https://split.app/g/7Qk3-ab9F2x</code>
+        <button class="btn sm" id="copyBtn1" onclick="copyLink(this)">Copy link</button>
+      </div>
+      <p class="help">The link contains a non-guessable id — keep it among the group. Anyone with it can edit.</p>
+
+      <div class="row end" style="margin-top:22px;">
+        <button class="btn" data-go="group">Open the group</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN 3 — GROUP VIEW with people ============ -->
+  <section id="screen-group" class="screen">
+    <div class="card">
+      <div class="section-head" style="margin-bottom:6px;">
+        <h1 style="margin:0;">Spain trip</h1>
+      </div>
+      <p class="sub" style="margin-bottom:16px;">Shared group · anyone with the link can edit</p>
+
+      <div class="sharebox" style="margin-bottom:4px;">
+        <code>https://split.app/g/7Qk3-ab9F2x</code>
+        <button class="btn sm secondary" onclick="copyLink(this)">Copy link</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <h2>People <span class="count-pill" id="peopleCount">4</span></h2>
+      </div>
+
+      <ul class="people" id="peopleList">
+        <!-- rows injected by JS -->
+      </ul>
+
+      <!-- add person -->
+      <div class="add-row">
+        <input type="text" id="addPersonInput" placeholder="Add a person by name…" autocomplete="off" aria-label="New person name" onkeydown="if(event.key==='Enter')addPerson()" />
+        <button class="btn" onclick="addPerson()">Add person</button>
+      </div>
+      <p class="help" id="dupHelp" style="min-height:16px;"></p>
+    </div>
+
+    <!-- visual room for later epics (not built in E2) -->
+    <div class="future">
+      <span class="tag">LATER</span>
+      <h2>Expenses &amp; balances</h2>
+      <p class="mini">Once people are in, you'll add expenses here and see who owes whom. Coming in a later step.</p>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN 4 — GROUP VIEW empty state ============ -->
+  <section id="screen-empty" class="screen">
+    <div class="card">
+      <h1 style="margin:0 0 6px;">Poker night</h1>
+      <p class="sub" style="margin-bottom:16px;">Shared group · anyone with the link can edit</p>
+      <div class="sharebox">
+        <code>https://split.app/g/Zx81-mn4Qpa</code>
+        <button class="btn sm secondary" onclick="copyLink(this)">Copy link</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <h2>People <span class="count-pill">0</span></h2>
+      </div>
+
+      <div class="empty">
+        <div class="ico">+</div>
+        <strong>No people yet</strong>
+        <p>Add everyone who's part of this group. They're just names — no accounts needed.</p>
+      </div>
+
+      <div class="add-row">
+        <input type="text" placeholder="Add the first person…" autocomplete="off" aria-label="New person name" />
+        <button class="btn">Add person</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ============ MODAL: remove person (success path — E2) ============ -->
+<div class="modal-backdrop" id="removeModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="removeTitle">
+    <h3 id="removeTitle">Remove this person?</h3>
+    <p id="removeBody">Remove <strong id="removeName">—</strong> from the group? This can't be undone.</p>
+    <div class="row end">
+      <button class="btn secondary" onclick="closeModal('removeModal')">Cancel</button>
+      <button class="btn" style="background:var(--danger);" id="confirmRemoveBtn">Remove</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: remove BLOCKED (D4 — future, when person has expenses) ============ -->
+<div class="modal-backdrop" id="blockedModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="blockedTitle">
+    <h3 id="blockedTitle">Can't remove this person</h3>
+    <div class="msg-block danger">
+      <strong>Maria</strong> has expenses in this group, so removing her would break the balances.
+      Remove or reassign her expenses first, then try again.
+    </div>
+    <p style="font-size:12px; color:var(--text-faint); margin:-8px 0 18px;">
+      (Preview of the D4 protection message — enforced from the Expenses epic. In E2 there are no
+      expenses yet, so removal always succeeds.)
+    </p>
+    <div class="row end">
+      <button class="btn secondary" onclick="closeModal('blockedModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TOAST ============ -->
+<div class="toast" id="toast"><span class="dot"></span><span id="toastMsg">Done</span></div>
+
+<script>
+  /* ---------- screen switching (mockup chrome + in-screen buttons) ---------- */
+  var screens = { create:'screen-create', created:'screen-created', group:'screen-group', empty:'screen-empty' };
+  function go(name){
+    for (var k in screens){ document.getElementById(screens[k]).classList.toggle('active', k===name); }
+    document.querySelectorAll('.mock-bar button[data-go]').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-go')===name);
+    });
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  document.querySelectorAll('[data-go]').forEach(function(el){
+    el.addEventListener('click', function(){ go(el.getAttribute('data-go')); });
+  });
+
+  /* ---------- toast ---------- */
+  var toastT;
+  function toast(msg){
+    document.getElementById('toastMsg').textContent = msg;
+    var t = document.getElementById('toast'); t.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('show'); }, 1900);
+  }
+  function copyLink(btn){ toast('Link copied to clipboard'); }
+
+  /* ---------- modal ---------- */
+  function openModal(id){ document.getElementById(id).classList.add('show'); }
+  function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+  document.querySelectorAll('.modal-backdrop').forEach(function(bd){
+    bd.addEventListener('click', function(e){ if(e.target===bd) bd.classList.remove('show'); });
+  });
+
+  /* ---------- people list (demonstrates add / rename / remove / duplicates) ---------- */
+  var COLORS = ['#2f6fed','#8e44ad','#2f8f5b','#d98324','#c0392b','#1f8a8a','#5d6d7e'];
+  var people = [
+    { id:1, name:'Ava',   hasExpenses:false },
+    { id:2, name:'Maria', hasExpenses:true  },  /* hasExpenses only to preview the D4 blocked message */
+    { id:3, name:'Jonas', hasExpenses:false },
+    { id:4, name:'Ava',   hasExpenses:false }   /* duplicate name — allowed, soft-warned */
+  ];
+  var seq = 5;
+  var editingId = null;
+
+  function initials(n){ return (n.trim()[0]||'?').toUpperCase(); }
+  function colorFor(id){ return COLORS[id % COLORS.length]; }
+  function nameCounts(){
+    var m = {}; people.forEach(function(p){ var k=p.name.trim().toLowerCase(); m[k]=(m[k]||0)+1; }); return m;
+  }
+
+  function render(){
+    var counts = nameCounts();
+    var ul = document.getElementById('peopleList');
+    ul.innerHTML = '';
+    people.forEach(function(p){
+      var li = document.createElement('li');
+      var isDup = counts[p.name.trim().toLowerCase()] > 1;
+
+      if (editingId === p.id){
+        li.innerHTML =
+          '<div class="avatar" style="background:'+colorFor(p.id)+'">'+initials(p.name)+'</div>'+
+          '<div class="rename-edit">'+
+            '<input type="text" id="renameInput" value="'+escapeHtml(p.name)+'" aria-label="Rename person" />'+
+            '<button class="btn sm" onclick="saveRename('+p.id+')">Save</button>'+
+            '<button class="btn sm secondary" onclick="cancelRename()">Cancel</button>'+
+          '</div>';
+      } else {
+        li.innerHTML =
+          '<div class="avatar" style="background:'+colorFor(p.id)+'">'+initials(p.name)+'</div>'+
+          '<div class="nm">'+escapeHtml(p.name)+(isDup?'<span class="dup">duplicate name</span>':'')+'</div>'+
+          '<div class="person-actions">'+
+            '<button class="btn ghost sm" onclick="startRename('+p.id+')">Rename</button>'+
+            '<button class="btn danger-ghost sm" onclick="askRemove('+p.id+')">Remove</button>'+
+          '</div>';
+      }
+      ul.appendChild(li);
+    });
+    document.getElementById('peopleCount').textContent = people.length;
+    if (editingId){ var ri=document.getElementById('renameInput'); if(ri){ ri.focus(); ri.select(); } }
+  }
+
+  function addPerson(){
+    var input = document.getElementById('addPersonInput');
+    var name = input.value.trim();
+    var help = document.getElementById('dupHelp');
+    if (!name){ help.textContent='Enter a name first.'; return; }
+    var dup = nameCounts()[name.toLowerCase()] > 0;
+    people.push({ id: seq++, name: name, hasExpenses:false });
+    input.value = '';
+    help.textContent = dup ? 'Added — note there is already someone called “'+name+'” in this group.' : '';
+    render();
+    toast('“'+name+'” added');
+  }
+
+  function startRename(id){ editingId = id; render(); }
+  function cancelRename(){ editingId = null; render(); }
+  function saveRename(id){
+    var val = document.getElementById('renameInput').value.trim();
+    if (!val) return;
+    var p = people.find(function(x){ return x.id===id; });
+    if (p){ p.name = val; }
+    editingId = null; render(); toast('Name updated');
+  }
+
+  function askRemove(id){
+    var p = people.find(function(x){ return x.id===id; });
+    if (!p) return;
+    if (p.hasExpenses){               /* D4 — blocked path (previews future enforcement) */
+      openModal('blockedModal'); return;
+    }
+    document.getElementById('removeName').textContent = p.name;
+    document.getElementById('confirmRemoveBtn').onclick = function(){
+      people = people.filter(function(x){ return x.id!==id; });
+      closeModal('removeModal'); render(); toast('“'+p.name+'” removed');
+    };
+    openModal('removeModal');
+  }
+
+  function escapeHtml(s){ return s.replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+  render();
+</script>
+</body>
+</html>
