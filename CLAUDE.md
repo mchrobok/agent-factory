@@ -29,6 +29,21 @@ Follow `.agent-factory/process/README.md`. Default task stages:
 `po-refine → ux-design (UI only) → architect-analysis → test-design → implement → code-review → verify → document`.
 Gates (`process.*.gates`) are points where the PO **stops and asks the client** before continuing.
 
+## Project modes
+Two modes; **epic work is identical once the epic has its requirements** — only the intake differs.
+- **Greenfield** — a project **requirements file** exists (`context/requirements/`). The PO and
+  Architect split the project into **epics**, each with its own requirements slice at
+  `context/epics/<epic>/requirements.md`, listed in `context/epics/BACKLOG.md`. The epic split needs
+  the client's **approval** (gate `approve-breakdown`) before any epic starts.
+- **Legacy** — no project requirements file. `start-epic <name>` first **asks the client** to
+  describe that epic's requirements (Markdown), saved to `context/epics/<epic>/requirements.md`.
+
+## Coverage (the PO owns this)
+- **Project → epics:** every project requirement is covered by some epic (greenfield).
+- **Epic → tasks:** every epic requirement is covered by some task.
+Track it in `BACKLOG.md` (epic → requirements) and in each `solution_design.md` task breakdown
+(task → requirement).
+
 ## Roles (summary — details in `.claude/agents/`)
 - **UX Designer** — engages **once per epic** when the epic touches UI. Proposes visual HTML/CSS
   **mockups** (clickable, viewable in a browser), discusses them with the client, hands design

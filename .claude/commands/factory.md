@@ -10,17 +10,24 @@ Argument: `$ARGUMENTS`
 
 - (none) or `status` — show progress from `docs/STATUS.md` and the board: current stage, epics,
   tasks by state, blockers.
+- `breakdown` *(greenfield)* — read `context/requirements/`; with the PO + Architect split the
+  project into epics; write `context/epics/BACKLOG.md`; **gate `approve-breakdown` — ask the client
+  to approve the epic split** before any epic starts; then detail each
+  `context/epics/<epic>/requirements.md`.
 - `start-epic <name>` — start an epic:
-  1. read requirements from `context/requirements/`,
-  2. PO first analysis + client questions,
-  3. if the epic touches UI → UX Designer proposes design,
-  4. Architect writes `context/epics/<name>/solution_design.md` (diagrams, ADRs, **task breakdown
-     with dependencies**),
-  5. at gate `approve-epic` → **ask the client** before creating board items,
-  6. create Milestone + Issues via the GitHub adapter.
+  0. ensure the epic has requirements —
+     **greenfield:** use `context/epics/<name>/requirements.md` (from `breakdown`);
+     **legacy** (no project requirements): **ask the client** to describe them (Markdown), save there,
+  1. PO first analysis + client questions,
+  2. if the epic touches UI → UX Designer HTML mockups,
+  3. Architect writes `context/epics/<name>/solution_design.md` (diagrams, ADRs, **task breakdown
+     with dependencies**, each task mapped to the epic's requirements),
+  4. at gate `approve-epic` → **ask the client** before creating board items,
+  5. create Milestone + Issues via the GitHub adapter.
 - `continue` — run the next stage of the active task (sequential, one at a time) per
   `.agent-factory/process/README.md`, delegating to the right agent.
 
 Rules: sequential execution; no guessing (→ `context/OPEN-QUESTIONS.md` + `needs-client-input`);
-enforce gates; after each task update ADR, user-manual, STATUS, board, and keep `RUN.md` current.
+enforce gates; the PO ensures **coverage** (every project requirement → an epic; every epic
+requirement → a task); after each task update ADR, user-manual, STATUS, board, and keep `RUN.md` current.
 Deploy stays off in MVP.

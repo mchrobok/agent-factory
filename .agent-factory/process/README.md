@@ -28,6 +28,9 @@ and gates are active comes from `process.*` in `factory.config.yaml`.
 **Sequential — one task at a time.** Tasks run in the **dependency order** the Architect sets in
 the solution design. No parallel tasks.
 
+**Coverage (PO):** every project requirement maps to an epic (greenfield); every epic requirement
+maps to a task.
+
 ## Task flow
 
 ```
@@ -45,10 +48,25 @@ backlog
   → done
 ```
 
+## Project intake (modes)
+
+**Greenfield** (project requirements file present):
+1. PO reads `context/requirements/<project>.md`.
+2. PO + Architect split the project into **epics**; write `context/epics/BACKLOG.md`
+   (epic → which project requirements it covers).
+3. ⟨GATE approve-breakdown⟩ — the client approves the epic split before any epic starts.
+4. Each approved epic gets its own slice at `context/epics/<epic>/requirements.md`.
+
+**Legacy** (no project requirements file):
+- `start-epic <name>` first asks the client to describe the epic's requirements (Markdown), saved
+  to `context/epics/<epic>/requirements.md`.
+
+After intake, **epic work is identical in both modes** (below).
+
 ## Epic flow
 
 ```
-intake (requirements/<project>.md + prior epics, ADRs, user-manual, STATUS)
+intake (context/epics/<epic>/requirements.md + prior epics, ADRs, user-manual, STATUS)
   → [PO] first analysis + client questions
   → [UX] design direction           (if the epic touches UI)
   → [Architect] solution_design.md + diagrams + ADRs + task breakdown WITH dependencies
@@ -63,6 +81,7 @@ intake (requirements/<project>.md + prior epics, ADRs, user-manual, STATUS)
 
 ## Artifacts per epic (`context/epics/<epic>/`)
 
+- `requirements.md` — this epic's requirements (greenfield slice from BACKLOG, or legacy client-described).
 - `solution_design.md` — Architect's analysis, diagrams, anything useful for the Developer.
 - `design/mockups/index.html` — UX HTML mockups; `design/README.md` — notes (UI epics).
 - `qa/` — test plan and QA reports (Tester).
@@ -75,8 +94,8 @@ Each increment ships `RUN.md` (1-2 commands to run the whole app locally). See `
 ## Gates
 
 A gate = stop and **ask the client** before the next step. The PO asks in plain Polish.
-`approve-epic` (after epic analysis), `approve-approach` (after task analysis),
-`approve-increment` (after the epic increment).
+`approve-breakdown` (after the project → epics split, greenfield), `approve-epic` (after epic
+analysis), `approve-approach` (after task analysis), `approve-increment` (after the epic increment).
 
 ## Board = GitHub (active)
 

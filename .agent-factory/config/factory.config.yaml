@@ -3,6 +3,7 @@
 
 project:
   name: "<project-name>"             # set per project
+  mode: greenfield                   # greenfield = has a requirements file | legacy = epic asks for its requirements
   language:
     conversation: pl                 # talk to the client in Polish
     artifacts: en                    # ALL files / artifacts in English
@@ -38,6 +39,9 @@ team:
 # --- Process: steps and gates ---
 # ux-design runs only for UI epics. code-review (CR) is an explicit, named stage.
 process:
+  project:
+    gates:
+      approve-breakdown: required    # client approves the epic split (greenfield) before any epic starts
   default:
     steps: [po-refine, ux-design, architect-analysis, test-design, implement, code-review, verify, document]
     gates:
