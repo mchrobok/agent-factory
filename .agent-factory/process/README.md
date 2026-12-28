@@ -51,7 +51,7 @@ backlog
 ## Project intake (modes)
 
 **Greenfield** (project requirements file present):
-1. PO reads `requirements/<project>.md` (repo root).
+1. PO reads `context/requirements.md`.
 2. PO + Architect split the project into **epics**; write `context/epics/BACKLOG.md`
    (epic → which project requirements it covers).
 3. ⟨GATE approve-breakdown⟩ — the client approves the epic split before any epic starts.

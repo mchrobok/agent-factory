@@ -31,7 +31,7 @@ Gates (`process.*.gates`) are points where the PO **stops and asks the client** 
 
 ## Project modes
 Two modes; **epic work is identical once the epic has its requirements** — only the intake differs.
-- **Greenfield** — a project **requirements file** exists (`requirements/` at the repo root). The PO and
+- **Greenfield** — a project **requirements file** exists (`context/requirements.md`). The PO and
   Architect split the project into **epics**, each with its own requirements slice at
   `context/epics/<epic>/requirements.md`, listed in `context/epics/BACKLOG.md`. The epic split needs
   the client's **approval** (gate `approve-breakdown`) before any epic starts.

@@ -10,7 +10,7 @@ Argument: `$ARGUMENTS`
 
 - (none) or `status` — show progress from `docs/STATUS.md` and the board: current stage, epics,
   tasks by state, blockers.
-- `breakdown` *(greenfield)* — read `requirements/` (repo root); with the PO + Architect split the
+- `breakdown` *(greenfield)* — read `context/requirements.md`; with the PO + Architect split the
   project into epics; write `context/epics/BACKLOG.md`; **gate `approve-breakdown` — ask the client
   to approve the epic split** before any epic starts; then detail each
   `context/epics/<epic>/requirements.md`.
