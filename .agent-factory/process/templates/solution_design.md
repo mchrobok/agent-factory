@@ -3,7 +3,7 @@
 - **Author:** Architect
 - **Date:** YYYY-MM-DD
 - **Stack:** <from factory.config.yaml>
-- **Requirements:** context/requirements/<project>.md
+- **Requirements:** requirements/<project>.md (project) + context/epics/<epic>/requirements.md (epic)
 
 ## 1. Scope and boundaries
 What is in this epic; what belongs to other epics.

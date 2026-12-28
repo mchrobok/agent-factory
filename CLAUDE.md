@@ -31,7 +31,7 @@ Gates (`process.*.gates`) are points where the PO **stops and asks the client** 
 
 ## Project modes
 Two modes; **epic work is identical once the epic has its requirements** — only the intake differs.
-- **Greenfield** — a project **requirements file** exists (`context/requirements/`). The PO and
+- **Greenfield** — a project **requirements file** exists (`requirements/` at the repo root). The PO and
   Architect split the project into **epics**, each with its own requirements slice at
   `context/epics/<epic>/requirements.md`, listed in `context/epics/BACKLOG.md`. The epic split needs
   the client's **approval** (gate `approve-breakdown`) before any epic starts.
@@ -70,7 +70,7 @@ become **real GitHub Issues**: epic → Milestone, task → Issue, state → lab
 
 ## Ambiguity — DO NOT GUESS
 Missing or unclear info → do not invent domain decisions. Add a plain-language question to
-`context/OPEN-QUESTIONS.md`, label the task `needs-client-input`, and act per `ambiguity.on_question`
+the epic's `context/epics/<epic>/OPEN-QUESTIONS.md`, label the task `needs-client-input`, and act per `ambiguity.on_question`
 (`block` or `assume`).
 
 ## Knowledge base — every task/epic builds on the past
@@ -78,7 +78,7 @@ The factory accumulates knowledge; **every task and every epic starts by reading
 
 - **Before starting (context intake):** read accepted **ADRs** (`context/decisions/`), the epic's
   **`solution_design.md`**, the **user-manual** (project info + rules), **STATUS**, and
-  **OPEN-QUESTIONS**, plus relevant earlier epics/tasks. Build on them; do **not** re-decide what an
+  the epic's **OPEN-QUESTIONS**, plus relevant earlier epics/tasks. Build on them; do **not** re-decide what an
   accepted ADR already settled — supersede it with a new ADR if it must change.
 - **After finishing:** append decisions as ADRs, enrich `docs/user-manual.md`, update
   `docs/STATUS.md` and the board — so the next task/epic has richer input.

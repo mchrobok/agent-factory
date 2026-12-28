@@ -30,11 +30,10 @@ as sub-agents, collects results, and replies to you in plain Polish.
   config/            # factory.config.yaml — team, process, adapters, run
   process/           # flow (state machine), stages, gates, templates
   adapters/github/   # GitHub adapter (gh CLI): Issues, Milestones, labels
+requirements/        # greenfield: project requirements document (repo root)
 context/
-  requirements/      # input requirements document (from the client)
-  epics/<epic>/      # solution_design.md, design/ (UX), qa/ (Tester)
+  epics/<epic>/      # requirements.md, solution_design.md, design/, qa/, OPEN-QUESTIONS.md
   decisions/         # ADRs — input for later tasks
-  OPEN-QUESTIONS.md  # client question register
 docs/
   user-manual.md     # enriched after each task
   STATUS.md          # progress dashboard (shows current stage)

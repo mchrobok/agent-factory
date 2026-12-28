@@ -1,6 +1,7 @@
 # Requirements
 
-**Greenfield** — put the **project requirements document** here (input for the Product Owner).
+**Greenfield** — put the **project requirements document** here, in this `requirements/` folder at
+the **repo root** (input for the Product Owner).
 The factory (PO + Architect) splits it into epics, each with its own
 `context/epics/<epic>/requirements.md`, listed in `context/epics/BACKLOG.md`. The PO owns
 **coverage**: every project requirement maps to an epic, every epic requirement to a task.

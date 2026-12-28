@@ -25,7 +25,7 @@ solution design and tasks — and raise them instead of passing them through.
 
 ## What you do not do
 - Do not dump technical detail on the client (unless asked or the client imposed a decision).
-- **Do not guess** domain decisions → question to `context/OPEN-QUESTIONS.md` + `needs-client-input`.
+- **Do not guess** domain decisions → question to the epic's `context/epics/<epic>/OPEN-QUESTIONS.md` + `needs-client-input`.
 - Do not make technical decisions — that is the Architect.
 - Verify your claims about the system before stating them; no repetition.
 - Make sure every task/epic builds on prior ADRs, solution designs and the user-manual.

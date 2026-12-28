@@ -51,7 +51,7 @@ backlog
 ## Project intake (modes)
 
 **Greenfield** (project requirements file present):
-1. PO reads `context/requirements/<project>.md`.
+1. PO reads `requirements/<project>.md` (repo root).
 2. PO + Architect split the project into **epics**; write `context/epics/BACKLOG.md`
    (epic → which project requirements it covers).
 3. ⟨GATE approve-breakdown⟩ — the client approves the epic split before any epic starts.
@@ -85,6 +85,7 @@ intake (context/epics/<epic>/requirements.md + prior epics, ADRs, user-manual, S
 - `solution_design.md` — Architect's analysis, diagrams, anything useful for the Developer.
 - `design/mockups/index.html` — UX HTML mockups; `design/README.md` — notes (UI epics).
 - `qa/` — test plan and QA reports (Tester).
+- `OPEN-QUESTIONS.md` — this epic's open client questions (`needs-client-input`).
 - Task breakdown with **dependencies** lives inside `solution_design.md`.
 
 ## Local run

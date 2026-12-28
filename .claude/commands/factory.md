@@ -10,7 +10,7 @@ Argument: `$ARGUMENTS`
 
 - (none) or `status` — show progress from `docs/STATUS.md` and the board: current stage, epics,
   tasks by state, blockers.
-- `breakdown` *(greenfield)* — read `context/requirements/`; with the PO + Architect split the
+- `breakdown` *(greenfield)* — read `requirements/` (repo root); with the PO + Architect split the
   project into epics; write `context/epics/BACKLOG.md`; **gate `approve-breakdown` — ask the client
   to approve the epic split** before any epic starts; then detail each
   `context/epics/<epic>/requirements.md`.
@@ -27,7 +27,7 @@ Argument: `$ARGUMENTS`
 - `continue` — run the next stage of the active task (sequential, one at a time) per
   `.agent-factory/process/README.md`, delegating to the right agent.
 
-Rules: sequential execution; no guessing (→ `context/OPEN-QUESTIONS.md` + `needs-client-input`);
+Rules: sequential execution; no guessing (→ the epic's `context/epics/<epic>/OPEN-QUESTIONS.md` + `needs-client-input`);
 enforce gates; the PO ensures **coverage** (every project requirement → an epic; every epic
 requirement → a task); after each task update ADR, user-manual, STATUS, board, and keep `RUN.md` current.
 Deploy stays off in MVP.

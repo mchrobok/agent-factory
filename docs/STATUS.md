@@ -16,7 +16,7 @@
 *(none — sequential: one task at a time)*
 
 ## Blocked (waiting on the client)
-*(none — see `context/OPEN-QUESTIONS.md`)*
+*(none — see each epic's `context/epics/<epic>/OPEN-QUESTIONS.md`)*
 
 ## Live increments
 *(deploy starts in Phase 1.5)*
