@@ -42,6 +42,8 @@ the feature epics (groups, expenses, balances and settling) are built.
   - `PATCH` / `DELETE /api/groups/{groupId}/people/{personId}`: rename and remove a person.
   - Group ids in URLs are opaque public ids. Errors follow RFC 7807 (`ProblemDetail`).
 - **Persistence.** Spring Data JDBC with Flyway migration `V2__groups_people.sql` (ADR-0005).
+- **Web UI (E2 / T2).** In the browser a user creates a group, copies its share link, opens it via
+  the link, and adds, renames, or removes people. The Angular frontend calls the API through the dev proxy.
 
 ## How it works
 - **Backend skeleton (E1 / T1).** `GET /api/ping` returns `{status, service, time}`.
@@ -70,3 +72,4 @@ the feature epics (groups, expenses, balances and settling) are built.
 - E1 / T3 — Angular frontend scaffold, ping page, dev proxy for `/api/**`.
 - E1 / T4 — `run.ps1` / `run.sh` and `RUN.md`: one-or-two-command full local run. **E1 complete** (pending merge).
 - E2 / T1 — groups & people domain, Flyway V2, REST API, D4 remove seam (merged, PR #8).
+- E2 / T2 — Angular create-group and group view, people management UI (merged, PR #9). **E2 complete.**

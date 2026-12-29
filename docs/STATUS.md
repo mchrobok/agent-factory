@@ -4,16 +4,17 @@
 > Updated: 2026-12-29
 
 ## Current stage
-**E2 `groups-people` — in progress (1/2 tasks).** T1 (backend: groups & people domain, schema, API)
-is DONE and merged to `main` via PR #8 (commit `6017947`); Issue #6 closed. Next: **T2 frontend**
-(Issue #7).
+**E2 `groups-people` — DONE (merged).** Both tasks merged: T1 backend (PR #8, commit `6017947`,
+Issue #6 closed) and T2 frontend (PR #9, commit `0e1ffa0`, Issue #7 closed). Full flow works
+end-to-end, verified live in the browser (create group, share link, people add/rename/remove,
+reload persistence). Next: **E3 `expenses`**.
 
 ## Epics
 
 | Epic | Tasks | Done | State |
 |---|---|---|---|
 | E1 `foundation-run` | 4 | 4 | ✅ done (merged, PR #5) |
-| E2 `groups-people` | 2 | 1 | in progress (1/2 tasks) |
+| E2 `groups-people` | 2 | 2 | ✅ done (merged, 2/2) |
 | E3 `expenses` | — | — | backlog |
 | E4 `balances-settle` | — | — | backlog |
 
@@ -21,7 +22,7 @@ is DONE and merged to `main` via PR #8 (commit `6017947`); Issue #6 closed. Next
 | Task | Issue | Depends on | State |
 |---|---|---|---|
 | T1 Backend: groups & people domain + schema + API | #6 | E1 | done (merged, PR #8) |
-| T2 Frontend: create group + group view, people management | #7 | T1 | todo |
+| T2 Frontend: create group + group view, people management | #7 | T1 | done (merged, PR #9) |
 
 Breakdown approved; per-epic `requirements.md` written. Domain decisions D1–D7 recorded in
 `context/epics/BACKLOG.md`. E1 task breakdown lives in `context/epics/foundation-run/solution_design.md`.
