@@ -1,82 +1,59 @@
-import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { App } from './app';
+import { appConfig } from './app.config';
+import { CreateGroup } from './create-group/create-group';
+import { GroupView } from './group-view/group-view';
+import { ToastService } from './shared/toast.service';
 
-const STUB = { status: 'ok', service: 'split-expenses-backend', time: '2000-01-02T03:04:05Z' };
-
-describe('App ping page', () => {
-  let http: HttpTestingController;
-  let fixture: ComponentFixture<App>;
-
-  const text = (testId: string): string | undefined =>
-    (fixture.nativeElement as HTMLElement)
-      .querySelector(`[data-testid="${testId}"]`)
-      ?.textContent?.trim();
-
-  beforeEach(async () => {
+describe('app', () => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [App],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [...appConfig.providers, provideHttpClientTesting()],
     });
-    http = TestBed.inject(HttpTestingController);
-    fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
 
-  it('U1: sends exactly one GET /api/ping on init', () => {
-    expect(http.expectOne('/api/ping').request.method).toBe('GET');
+  it('R1: routes / to CreateGroup', async () => {
+    const harness = await RouterTestingHarness.create();
+
+    await expect(harness.navigateByUrl('/', CreateGroup)).resolves.toBeInstanceOf(CreateGroup);
   });
 
-  it('U2: uses a relative URL without scheme, host or port', () => {
-    expect(http.expectOne(() => true).request.url).toBe('/api/ping');
+  it('R2, R3: binds the route id of /g/:id to GroupView', async () => {
+    const harness = await RouterTestingHarness.create();
+
+    const view = await harness.navigateByUrl('/g/abc', GroupView);
+    await harness.fixture.whenStable();
+
+    expect(view.id()).toBe('abc');
+    TestBed.inject(HttpTestingController).expectOne('/api/groups/abc');
   });
 
-  it('U3: shows only the heading before the response', () => {
-    http.expectOne('/api/ping');
+  it('redirects an unknown path to CreateGroup', async () => {
+    const harness = await RouterTestingHarness.create();
 
-    expect(fixture.nativeElement.querySelector('h1')?.textContent).toContain('Split Expenses');
-    expect(text('status')).toBeUndefined();
-    expect(text('time')).toBeUndefined();
-    expect(text('error')).toBeUndefined();
+    await expect(harness.navigateByUrl('/x', CreateGroup)).resolves.toBeInstanceOf(CreateGroup);
   });
 
-  it('U4: renders status and time from the response', async () => {
-    http.expectOne('/api/ping').flush(STUB);
-    await fixture.whenStable();
+  it('X6: announces toasts in a status region and clears them', async () => {
+    vi.useFakeTimers();
+    try {
+      const fixture = TestBed.createComponent(App);
+      const toast = () => fixture.nativeElement.querySelector('[data-testid="toast"]');
 
-    expect(text('status')).toBe('ok');
-    expect(text('time')).toBe(STUB.time);
-    expect(text('error')).toBeUndefined();
-  });
+      TestBed.inject(ToastService).success('Saved');
+      TestBed.tick();
+      expect(toast().getAttribute('role')).toBe('status');
+      expect(toast().textContent.trim()).toBe('Saved');
 
-  it('U5: renders whatever values the backend returns', async () => {
-    http
-      .expectOne('/api/ping')
-      .flush({ ...STUB, status: 'degraded', time: '2011-12-13T14:15:16Z' });
-    await fixture.whenStable();
-
-    expect(text('status')).toBe('degraded');
-    expect(text('time')).toBe('2011-12-13T14:15:16Z');
-  });
-
-  it('U6: shows an error on a 500 response', async () => {
-    http.expectOne('/api/ping').flush('fail', { status: 500, statusText: 'Internal Server Error' });
-    await fixture.whenStable();
-
-    expect(text('error')).toBeTruthy();
-    expect(text('status')).toBeUndefined();
-    expect(text('time')).toBeUndefined();
-  });
-
-  it('U7: shows an error on a network failure', async () => {
-    http.expectOne('/api/ping').error(new ProgressEvent('error'));
-    await fixture.whenStable();
-
-    expect(text('error')).toBeTruthy();
-    expect(text('status')).toBeUndefined();
-    expect(text('time')).toBeUndefined();
+      await vi.advanceTimersByTimeAsync(2500);
+      TestBed.tick();
+      expect(toast().textContent.trim()).toBe('');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

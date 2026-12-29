@@ -24,7 +24,7 @@ If Windows blocks the script: `powershell -ExecutionPolicy Bypass -File .\run.ps
 
 The script starts Postgres, runs `npm install` if `frontend/node_modules` is missing, starts the backend and then the frontend, and prints `READY` once both answer. The first start downloads dependencies and can take several minutes.
 
-Then open http://localhost:4200. It shows `Backend status: ok` and the time returned by the backend.
+Then open http://localhost:4200. It shows the **Create a group** screen; creating a group gives a share link (`/g/{id}`) that opens the group view, where you add, rename and remove people.
 
 ## Stop
 

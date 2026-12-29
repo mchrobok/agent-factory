@@ -1,0 +1,38 @@
+@switch (state()) {
+  @case ('loading') {
+    <div class="card" role="status" data-testid="loading">Loading the group…</div>
+  }
+  @case ('not-found') {
+    <div class="card" data-testid="not-found">
+      <h1>Group not found</h1>
+      <p class="sub">Check that you have the whole link.</p>
+      <a class="btn" routerLink="/">Create a new group</a>
+    </div>
+  }
+  @case ('error') {
+    <div class="card" role="alert" data-testid="load-error">
+      <h1>Could not load the group</h1>
+      <p class="sub">Check your connection and reload the page.</p>
+    </div>
+  }
+  @case ('loaded') {
+    @if (group(); as group) {
+      <div class="card">
+        <h1 data-testid="group-title">{{ group.name }}</h1>
+        <p class="sub">Shared group · anyone with the link can edit</p>
+        <app-share-link [path]="groupSharePath(group.id)" />
+      </div>
+
+      <app-people-card [groupId]="group.id" [initialPeople]="group.people" />
+
+      <div class="future">
+        <span class="tag">LATER</span>
+        <h2>Expenses &amp; balances</h2>
+        <p>
+          Once people are in, you'll add expenses here and see who owes whom. Coming in a later
+          step.
+        </p>
+      </div>
+    }
+  }
+}

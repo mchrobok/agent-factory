@@ -1,26 +1,21 @@
-import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
-
-interface PingResponse {
-  status: string;
-  service: string;
-  time: string;
-}
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { Toast } from './shared/toast';
 
 @Component({
   selector: 'app-root',
-  templateUrl: './app.html',
+  imports: [RouterOutlet, Toast],
+  template: `
+    <div class="app">
+      <header class="topbar">
+        <div class="logo" aria-hidden="true">S</div>
+        <div class="brand">
+          Split Expenses<small>share a group by link — no account needed</small>
+        </div>
+      </header>
+      <main><router-outlet /></main>
+    </div>
+    <app-toast />
+  `,
 })
-export class App implements OnInit {
-  private readonly http = inject(HttpClient);
-
-  protected readonly ping = signal<PingResponse | null>(null);
-  protected readonly failed = signal(false);
-
-  ngOnInit(): void {
-    this.http.get<PingResponse>('/api/ping').subscribe({
-      next: (response) => this.ping.set(response),
-      error: () => this.failed.set(true),
-    });
-  }
-}
+export class App {}
